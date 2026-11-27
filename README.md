@@ -1,19 +1,68 @@
-# Project Vice Reality — Tideglass Harbor
+# ASWIS: City of Tides
 
-Double-click **Release/ViceReality/ViceReality.exe** on Windows x64 or extract the portable ZIP and launch the executable inside. Select **New Game** and press **E** at dispatch. The neighboring Tern coupe can be entered with **F**. Keep the PCK beside the executable.
+**A personal open-world game project by Wisnu Alfian Nur Ashar**, built with the assistance of **Astra 6.2** and Godot 4.4.1. The current playable build is titled **Project Vice Reality — Tideglass Harbor**.
 
-The finished harbor shift has three assignments followed by persistent free roam. The default interface is English.
+Explore Tideglass as harbor courier Mara Vale, complete three assignments and continue exploring the coastal district. This is an original fictional setting with its own characters and story.
 
-| Document | Contents |
+## Screenshots
+
+These images were captured from the packaged Windows game.
+
+### Tideglass Harbor
+
+![Mara in the streets of Tideglass Harbor](docs/verification/02-harbor.png)
+
+### Driving through the district
+
+![Driving the Tern coupe through Tideglass](docs/verification/03-driving.png)
+
+### Coastal promenade
+
+![The Tideglass coastal promenade](docs/verification/05-promenade.png)
+
+### Night and rain
+
+![Tideglass during night and rain](docs/verification/06-night-rain.png)
+
+## What is playable
+
+- Three courier missions with rewards, followed by free roam.
+- Third-person movement, sprinting, jumping, a switchable first-person camera and one drivable coupe.
+- Pedestrians, moving traffic, a harbor patrol and a wanted system.
+- A market, fuel station, inventory, health, stamina and money.
+- Day and night, weather, a district map, graphics and audio settings, and remappable keyboard and mouse controls.
+- Local save and load with recovery from a damaged latest save.
+
+The current build covers a compact district with stylized and procedural art. Traffic follows fixed routes, and buildings do not have accessible interiors. See [known issues](KNOWN_ISSUES.md) for the current scope.
+
+## Playing on Windows
+
+The portable release is generated locally under `Release/ViceReality/`. Open `ViceReality.exe`, select **New Game**, and press **E** at dispatch. Press **F** near the Tern coupe to enter it. Keep `ViceReality.pck` beside the executable. The game requires Windows x64 and a Vulkan-capable graphics driver.
+
+The `Release` folder is excluded from this repository. To generate it from source, follow the build instructions below. A player with the packaged folder does not need Godot installed.
+
+| Control | Action |
 | --- | --- |
-| PROJECT_STATE.md | Release status and location |
-| ARCHITECTURE.md | Subsystem ownership and exact developer build command |
-| IMPLEMENTATION_PLAN.md | Engine and foundation decision |
-| DEVELOPMENT_LOG.md | Integration and recovery history |
-| ASSET_LICENSES.md | Asset provenance |
-| TEST_REPORT.md | Native QA scenarios and evidence |
-| PERFORMANCE_REPORT.md | Measured scope, frame times and system use |
-| KNOWN_ISSUES.md | Current limitations |
-| NEXT_ACTIONS.md | Continuation priorities |
+| W / A / S / D | Move, accelerate, reverse and steer |
+| Mouse | Look |
+| Shift / Space | Sprint / jump or handbrake |
+| F / E | Enter or exit the car / interact |
+| Left mouse / right mouse / R | Use pulse tool / aim / reload |
+| M / Tab / Esc | Map / inventory / pause |
+| H / V | Horn / change camera |
 
-Developer build from the repository root: `python scripts/build.py`. No development tools are required to play.
+## Build from source
+
+On Windows, install Python 3 and ensure `curl.exe` is available, then run from the repository root:
+
+```powershell
+python scripts/build.py
+```
+
+The script obtains the Godot editor and Windows export template if needed, exports the game, and runs graphical checks before publishing the executable and ZIP under `Release`. A graphical Windows session and Vulkan driver are required for those checks. See [architecture and build details](ARCHITECTURE.md).
+
+## Verification and assets
+
+The packaged build passed 62 automated checks across gameplay, reopening a save, and additional systems. The first mission was traversed using movement input. The remaining mission checkpoints were tested using assisted positioning. See the [test report](TEST_REPORT.md) and [performance report](PERFORMANCE_REPORT.md) for methods and limits.
+
+The city includes CC0 assets from Kenney and Poly Haven. The engine and third-party asset credits are listed in [ASSET_LICENSES.md](ASSET_LICENSES.md). Project plans and remaining work are in [NEXT_ACTIONS.md](NEXT_ACTIONS.md).
