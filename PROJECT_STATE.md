@@ -4,12 +4,14 @@ Released 2026-11-27. Project source lives in D:/aaa_gta_6/game. Play by double-c
 
 - Executable: D:/aaa_gta_6/Release/ViceReality/ViceReality.exe
 - Portable archive: D:/aaa_gta_6/Release/ViceReality-Windows-x64.zip
-- ZIP size: 48,126,461 bytes. Extracted release: 113,011,150 bytes.
-- SHA-256 of archive: bbd19fd50823b5a7e2b6247a6c9e85cf4c652e4667459244f1d42b202087afd0
-- Verified four native QA runs from the extracted archive. 75 checks passed. Post-publication comparison found all archive members identical to the release folder.
+- ZIP size: 48,147,102 bytes. Extracted release: 113,032,135 bytes.
+- SHA-256 of archive: 84d2c80e37b740051fe2fd760a210e25cd8ca3b1a7aa628c0bfb3c808ae4c7de
+- Verified five native QA runs from the extracted archive. 91 checks passed. Post-publication comparison found all archive members identical to the release folder.
 - Original three-job harbor campaign, free roam, player and vehicle controls, ambient population, patrol, local economy and persistence. See TEST_REPORT.md for scenario coverage and KNOWN_ISSUES.md for simulation and visual limits.
 - Single-player English language build. No account, game server or engine installation required for players.
 
 The City of Tides update adds NPC dialogue, a repeatable Dead Air relay contract, a visible pulse emitter and the ASWIS Windows icon.
 
 The airfield update adds player-controlled flight, larger street crowds, voiced dialogue and reactive engine audio.
+
+The home and park update adds a furnished apartment, meals and sleep, a playable family storyline, and optional sparring with a foot chase.

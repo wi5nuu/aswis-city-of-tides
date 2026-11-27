@@ -8,6 +8,8 @@ const ROAD := Color("#80928a")
 const GOLD := Color("#f2ae62")
 const PAPER := Color("#f1ecdb")
 const SITES := {
+	"Apartment": Vector2(8,34),
+	"Sparring": Vector2(-30,-42),
 	"Airfield": Vector2(236, 102),
 	"Dispatch": Vector2(8, 8),
 	"Market": Vector2(60, 8),

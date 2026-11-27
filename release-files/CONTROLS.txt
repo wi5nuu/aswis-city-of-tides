@@ -14,3 +14,7 @@ M             District map
 Tab           Inventory / consume ration
 Escape        Pause / return from overlay
 Rebind controls from Settings.
+
+Q             Punch during harbor sparring (left mouse also punches in the ring)
+Right mouse   Guard during sparring
+E             Talk to Teo at the park, or interact with the door and furniture at Anchor Lofts

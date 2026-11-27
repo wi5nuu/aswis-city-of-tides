@@ -176,6 +176,11 @@ func run(game) -> void:
 	# A new test uses deterministic default settings independently of prior QA runs.
 	await get_tree().create_timer(1.5).timeout
 	_check("main menu",main.ui.screen=="menu" and _button("New Game")!=null)
+	if "--home-park" in OS.get_cmdline_user_args():
+		await _click("New Game")
+		await _test_home_and_park()
+		_write_result()
+		return
 	if "--flight" in OS.get_cmdline_user_args():
 		await _click("New Game")
 		await _test_flight()
@@ -452,3 +457,78 @@ func _test_flight() -> void:
 	_check("aircraft lands and stops",not plane.airborne and plane.position.distance_to(plane.PARKING)<.1 and plane.speed==0)
 	await _tap("vehicle")
 	_check("F exits after landing",not plane.occupied and main.player.active and main.player.camera.current)
+
+func _test_home_and_park() -> void:
+	var p = main.player
+	var home = main.home
+	var ring = main.ring
+	_place(ring.CENTER+Vector3(0,0,2.8))
+	await _tap("interact")
+	await _click("Start chase")
+	var start: Vector3 = ring.opponent.position
+	await _frames(45)
+	_check("Teo runs in the park chase",ring.stage==ring.Stage.CHASE and start.distance_to(ring.opponent.position)>1)
+	_place(ring.opponent.position+Vector3(0,0,1.4))
+	await _frames(10)
+	_check("tag switches chase to sparring",ring.stage==ring.Stage.SPAR)
+	if ring.stage!=ring.Stage.SPAR: return
+	var direction: Vector3 = ring.opponent.position-p.position
+	p._yaw=atan2(-direction.x,-direction.z)
+	await _frames(18)
+	var before_hp: float = p.health
+	await _frames(35)
+	_set_action("aim",true)
+	await _frames(48)
+	_set_action("aim",false)
+	_check("opponent reaches player and guard reduces damage",before_hp-p.health==4,str(before_hp-p.health))
+	var retreat: Vector3 = p.position
+	var hunter: Vector3 = ring.opponent.position
+	_set_action("back",true)
+	_set_action("sprint",true)
+	await _frames(36)
+	_set_action("sprint",false)
+	_set_action("back",false)
+	_check("opponent chases a retreating player",retreat.distance_to(p.position)>1 and hunter.distance_to(ring.opponent.position)>.5)
+	_place(ring.opponent.position+Vector3(0,0,1.28))
+	p._yaw=0
+	await _frames(5)
+	var before_money: int = main.money
+	for punch in 4:
+		await _tap("melee")
+		await _frames(25)
+	_check("four unarmed hits win sparring and earn the first prize",ring.stage==ring.Stage.IDLE and main.money==before_money+55 and ring.rewarded)
+	await _picture("08-harbor-sparring")
+	_place(home.ADDRESS+Vector3.RIGHT)
+	await _tap("interact")
+	await _frames(12)
+	_check("E enters player apartment",home.inside and p.indoors and p.position.distance_to(home.ENTRY)<1)
+	await _picture("09-anchor-lofts")
+	p.health=54
+	p.stamina=19
+	_place(home.TABLE+Vector3(0,0,1.12))
+	await _tap("interact")
+	await _click("Eat a ration")
+	_check("apartment meal consumes a ration and restores health",main.items==0 and p.health==89 and p.stamina>=99)
+	_place(home.PARTNER+Vector3(0,0,1.15))
+	await _tap("interact")
+	await _click("Talk about starting a family")
+	_check("Elena agrees to a family plan",home.family_status==1)
+	await _click("Back to apartment")
+	_place(home.BED+Vector3(-1.95,0,0))
+	await _tap("interact")
+	await _click("Spend the evening together")
+	_check("private evening fades to a title card",main.ui.screen=="home_rest")
+	await get_tree().create_timer(1.35).timeout
+	_check("next morning retains family progress",home.family_status==2 and main.world.hour>=7 and main.world.hour<8)
+	for morning in 3:
+		_place(home.BED+Vector3(-1.95,0,0))
+		await _tap("interact")
+		await _click("Sleep until morning")
+		await get_tree().create_timer(1.35).timeout
+	_check("three rests start the next family chapter",home.family_status==3 and home.crib.visible)
+	await _tap("pause")
+	await _click("Load last save")
+	_check("load preserves apartment, child and first sparring prize",home.inside and p.indoors and home.family_status==3 and home.crib.visible and ring.rewarded)
+	_place(home.ENTRY)
+	await _tap("interact")
+	_check("apartment exit returns to Tideglass",not home.inside and p.position.distance_to(home.ADDRESS)<3)

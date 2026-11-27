@@ -10,7 +10,7 @@ const MUTED := Color("#b3c5bf")
 const GOLD := Color("#f2af70")
 const MINT := Color("#96dfc4")
 const TITLES := ["Low","Medium","High","Ultra"]
-const ACTIONS := ["forward","back","left","right","sprint","jump","vehicle","interact","reload","attack","aim","map","inventory","horn","camera","pause"]
+const ACTIONS := ["forward","back","left","right","sprint","jump","vehicle","interact","reload","attack","aim","melee","map","inventory","horn","camera","pause"]
 
 var root := Control.new()
 var screen := ""
@@ -54,7 +54,7 @@ func _signal_quality() -> void:
 	command.emit("quality:%d" % int(cfg.get_value("display","quality",2)))
 
 func _clear(next: String) -> void:
-	if screen=="talk" and next!="talk" and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+	if screen in ["talk","home_menu","spar_offer"] and screen!=next and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		DisplayServer.tts_stop()
 	for child in root.get_children():
 		root.remove_child(child)
@@ -448,6 +448,9 @@ func update_hud(latest:Dictionary) -> void:
 	elif data.get("in_car",false):
 		nodes.readout.text="%03d  km/h" % int(absf(float(data.get("speed",0))))
 		nodes.detail.text="FUEL    %d%%" % int(data.get("fuel",100))
+	elif data.get("unarmed",false):
+		nodes.readout.text="UNARMED"
+		nodes.detail.text=""
 	else:
 		nodes.readout.text="PULSE   /   %02d" % int(data.get("ammo",0))
 		nodes.detail.text="HARBOR SERVICE ISSUE"
@@ -467,7 +470,7 @@ func _speak_dialogue(speaker: String, line: String) -> void:
 	var volume := int(cfg.get_value("display","volume",80))
 	if voices.is_empty() or volume<=0: return
 	var voice := voices[0]
-	var preferred := "zira" if speaker=="Inez" else "david"
+	var preferred := "zira" if speaker in ["Inez","Elena"] else "david"
 	for candidate in voices:
 		if preferred in candidate.to_lower():
 			voice = candidate
@@ -494,3 +497,46 @@ func conversation(speaker: String, life: int) -> void:
 		_button(choices,"Know anyone hiring?",_send.bind("work_tip"),true)
 	_button(choices,"Ask about the neighborhood",_send.bind("tip"))
 	_button(choices,"Leave conversation",_send.bind("resume"))
+
+func sparring_offer(rewarded: bool) -> void:
+	_clear("spar_offer")
+	var panel := _overlay("Teo","HARBOR SPARRING")
+	var line := "Catch me inside the park, and we can spar. Keep your guard up."
+	if not rewarded: line += " Win the first round and you take $55."
+	_label(panel,line,21,PAPER)
+	_speak_dialogue("Teo",line)
+	_button(panel,"Start chase",_send.bind("spar_start"),true)
+	_button(panel,"Leave court",_send.bind("resume"))
+
+func home_menu(activity: String, family: int, items: int, delivery_active: bool) -> void:
+	_clear("home_menu")
+	var names := {"dining":"Dinner at home","bed":"Bedroom","partner":"Elena","child":"Lio"}
+	var panel := _overlay(names[activity],"ANCHOR LOFTS  /  12B")
+	match activity:
+		"dining":
+			_label(panel,"%d rations available" % items,21,PAPER)
+			var meal := _button(panel,"Eat a ration",_send.bind("home_meal"),true)
+			meal.disabled = items<=0
+		"bed":
+			if delivery_active: _label(panel,"Finish the timed delivery before resting.",21,PAPER)
+			var sleep := _button(panel,"Sleep until morning",_send.bind("home_sleep"),true)
+			sleep.disabled = delivery_active
+			if family==1:
+				var together := _button(panel,"Spend the evening together",_send.bind("family_evening"))
+				together.disabled = delivery_active
+		"partner":
+			var lines := ["Want to talk about starting a family?", "I'd like that. Let's spend a quiet evening together when you're ready.", "We have a little while to get the apartment ready. I'm glad we're doing this together.", "Lio is resting. Come check on him whenever you like."]
+			_label(panel,lines[family],21,PAPER)
+			_speak_dialogue("Elena",lines[family])
+			if family==0:
+				_button(panel,"Talk about starting a family",_send.bind("family_discuss"),true)
+		"child":
+			_label(panel,"Lio is sleeping in the crib.",21,PAPER)
+	_button(panel,"Back to apartment",_send.bind("resume"))
+
+func nightfall(together: bool) -> void:
+	_clear("home_rest")
+	_fill(root,_color(Color("#0c141a")))
+	var center := CenterContainer.new()
+	_fill(root,center)
+	_label(center,"A quiet evening together" if together else "Resting until morning",24,PAPER)

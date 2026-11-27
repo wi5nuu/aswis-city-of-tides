@@ -96,6 +96,7 @@ with TemporaryDirectory(prefix="TideglassBuild-") as temp:
         assert z.testzip() is None
         z.extractall(Path(temp)/"extracted")
     portable = Path(temp)/"extracted"/"ViceReality"
+    verify(portable,"home-park")
     verify(portable,"flight")
     verify(portable,"systems")
     verify(portable)

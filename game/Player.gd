@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 signal fired
+signal melee(facing: Vector3)
 signal pulse_hit(target: Object)
 
 const Models = preload("res://pilot/PilotModels.gd")
@@ -18,6 +19,10 @@ var first_person := false
 var car: CharacterBody3D
 var camera: Camera3D
 var view_emitter: Node3D
+var carried_emitter: Node3D
+var sparring := false
+var indoors := false
+var swing_time := 0.0
 var active := false
 var _models := Models.new()
 var _figure: Node3D
@@ -85,8 +90,8 @@ func _ready() -> void:
 	camera.top_level = true
 	camera.current = true
 	view_emitter = _emitter(camera,Vector3(.19,-.16,-.43))
-	var carried := _emitter(_joints.elbows[1],Vector3(.015,-.245,-.055))
-	carried.rotation.x = -.95
+	carried_emitter = _emitter(_joints.elbows[1],Vector3(.015,-.245,-.055))
+	carried_emitter.rotation.x = -.95
 	camera.near = .09
 	camera.fov = 64
 	_engine = _sound(car,preload("res://pilot/motor.wav"),-14)
@@ -146,6 +151,7 @@ func _physics_process(dt: float) -> void:
 	_camera_idle += dt
 	_cooldown = maxf(0.0,_cooldown-dt)
 	_impact_clock = maxf(0.0,_impact_clock-dt)
+	swing_time = maxf(0.0,swing_time-dt)
 	if _reload > 0:
 		_reload -= dt
 		if _reload <= 0:
@@ -237,6 +243,21 @@ func _walk(dt: float) -> void:
 		_steps.pitch_scale = randf_range(.85,1.12)
 		_steps.play()
 	_last_step = step
+	carried_emitter.visible = not (sparring or indoors or swing_time>0)
+	if swing_time>0 or is_guarding():
+		_joints.arms[0].rotation.x = 1.14
+		_joints.elbows[0].rotation.x = -.90
+		_joints.arms[1].rotation.x = 1.14+sin(swing_time/.34*PI)*.65
+		_joints.elbows[1].rotation.x = -.76+swing_time
+	if indoors: return
+	if Input.is_action_just_pressed("melee") or (sparring and Input.is_action_just_pressed("attack")):
+		if swing_time<=0 and stamina>=8 and not is_guarding():
+			stamina -= 8
+			swing_time = .34
+			_figure.rotation.y = _yaw
+			melee.emit(-Vector3(sin(_yaw),0,cos(_yaw)))
+		return
+	if sparring: return
 	if Input.is_action_just_pressed("reload") and ammo<CLIP_SIZE and _reload<=0:
 		_reload = .85
 		_latch.play()
@@ -245,6 +266,16 @@ func _walk(dt: float) -> void:
 			_fire_pulse()
 		else:
 			_reload = .85
+
+func is_guarding() -> bool:
+	return sparring and Input.is_action_pressed("aim")
+
+func relocate(destination: Vector3, heading: float) -> void:
+	global_position = destination
+	velocity = Vector3.ZERO
+	_yaw = heading
+	_figure.rotation.y = heading
+	_camera_initialized = false
 
 func _park(dt: float) -> void:
 	if car.is_on_floor() and car.velocity.length_squared()<.01:
@@ -381,7 +412,7 @@ func _update_camera(dt: float) -> void:
 	var backwards := Vector3(0,sin(_pitch),cos(_pitch)).rotated(Vector3.UP,_yaw)
 	var desired: Vector3
 	var target: Vector3
-	view_emitter.visible = active and first_person and not in_car
+	view_emitter.visible = active and first_person and not in_car and not sparring and not indoors
 	view_emitter.rotation.x = -.8 if _reload > 0 else maxf(0,_cooldown-.12)*.75
 	var aiming := active and not in_car and Input.is_action_pressed("aim")
 	if first_person:

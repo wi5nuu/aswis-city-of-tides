@@ -122,7 +122,7 @@
 			"passed": true
 		},
 		{
-			"detail": "(57.85913, -0.019275, 7.484249)",
+			"detail": "(57.8591, -0.019275, 7.421564)",
 			"name": "walk public streets to (60.0, 0.0, 8.0)",
 			"passed": true
 		},
@@ -251,13 +251,13 @@
 	"method": "GUI buttons receive viewport mouse events. Gameplay receives physical keyboard/mouse events through Input. Objective and witness positions are assisted. QA uses isolated saves and settings.",
 	"metrics": {
 		"adapter": "NVIDIA GeForce RTX 5050 Laptop GPU",
-		"average_fps": 60.6807162751749,
+		"average_fps": 60.9010513551499,
 		"frame_count": 180,
-		"gpu_memory_engine_bytes": 187276480.0,
-		"max_ms": 21.239,
-		"median_ms": 16.69,
-		"p95_ms": 20.071,
-		"p99_ms": 20.947,
+		"gpu_memory_engine_bytes": 229976464.0,
+		"max_ms": 21.783,
+		"median_ms": 16.711,
+		"p95_ms": 17.437,
+		"p99_ms": 21.531,
 		"quality": 2,
 		"render_method": "mobile",
 		"scenario": "Active on-foot spawn view, moving traffic, after short warm-up; frame_post_draw wall-clock intervals.",

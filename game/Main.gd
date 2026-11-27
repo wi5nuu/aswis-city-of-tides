@@ -11,6 +11,8 @@ var patrol
 var radio = preload("res://RadioJob.gd").new()
 var speaker := ""
 var plane := preload("res://Plane.gd").new()
+var home := preload("res://Apartment.gd").new()
+var ring := preload("res://Sparring.gd").new()
 var marker := Node3D.new()
 var mode := "menu"
 var money := 75
@@ -45,6 +47,9 @@ func _ready() -> void:
 	new_player = player.get_snapshot().duplicate(true)
 	add_child(radio)
 	add_child(plane)
+	add_child(home)
+	add_child(ring)
+	player.melee.connect(_punch)
 	player.pulse_hit.connect(_impact)
 	player.fired.connect(_crime)
 	_build_marker()
@@ -62,7 +67,7 @@ func _ready() -> void:
 		qa.call_deferred("run",self)
 
 func _install_actions() -> void:
-	var keys := {"forward":KEY_W,"back":KEY_S,"left":KEY_A,"right":KEY_D,"sprint":KEY_SHIFT,"jump":KEY_SPACE,"vehicle":KEY_F,"reload":KEY_R,"horn":KEY_H,"camera":KEY_V,"interact":KEY_E,"map":KEY_M,"inventory":KEY_TAB,"pause":KEY_ESCAPE}
+	var keys := {"forward":KEY_W,"back":KEY_S,"left":KEY_A,"right":KEY_D,"sprint":KEY_SHIFT,"jump":KEY_SPACE,"vehicle":KEY_F,"reload":KEY_R,"horn":KEY_H,"camera":KEY_V,"melee":KEY_Q,"interact":KEY_E,"map":KEY_M,"inventory":KEY_TAB,"pause":KEY_ESCAPE}
 	for action in keys:
 		if not InputMap.has_action(action): InputMap.add_action(action)
 		var ev := InputEventKey.new()
@@ -137,6 +142,11 @@ func _command(action: String) -> void:
 			items = 1
 			_clear_heat()
 			story.reset()
+			home.restore({})
+			ring.reset()
+			ring.rewarded = false
+			player.indoors = false
+			player.sparring = false
 			plane.reset()
 			player.camera.make_current()
 			radio.restore(-1)
@@ -154,6 +164,11 @@ func _command(action: String) -> void:
 			plane.reset()
 			player.camera.make_current()
 			player.restore_snapshot(data.player)
+			home.restore(data.get("home",{}))
+			player.indoors = home.inside
+			ring.reset()
+			ring.rewarded = bool(data.get("sparring_rewarded",false))
+			player.sparring = false
 			story.restore(data)
 			radio.restore(data.get("relay_life",-1))
 			money = data.money
@@ -182,6 +197,29 @@ func _command(action: String) -> void:
 				if radio.life < 0: radio.restore(3)
 				_say("Inez  /  Hit the orange drone above the north pier three times.")
 			_save()
+		"spar_start":
+			if mode != "spar_offer": return
+			ring.start(player)
+			player.sparring = true
+			_resume()
+			_say("Catch Teo inside the court. Stay within the park.")
+		"home_meal":
+			if mode!="home_menu" or not home.inside or items<1: return
+			items -= 1
+			player.health = minf(100, player.health+35)
+			player.stamina = 100
+			_save()
+			_resume()
+			_say("Dinner at home  /  health and stamina restored.")
+		"family_discuss":
+			if mode!="home_menu" or not home.inside or home.family_status!=0: return
+			home.family_status=1
+			_save()
+			ui.home_menu("partner",home.family_status,items,story.timer>0)
+		"home_sleep","family_evening":
+			if mode!="home_menu" or not home.inside or story.timer>0: return
+			if action=="family_evening" and home.family_status!=1: return
+			_rest(action=="family_evening")
 		"resume": _resume()
 		"save":
 			var ok := _save()
@@ -205,11 +243,15 @@ func _command(action: String) -> void:
 			get_tree().quit()
 
 func _save() -> bool:
-	return saves.write({"player":player.get_snapshot(),"money":money,"items":items,"hour":world.hour,
+	var snapshot: Dictionary = player.get_snapshot()
+	if ring.stage != ring.Stage.IDLE:
+		snapshot.health = ring.entry_health
+		snapshot.stamina = ring.entry_stamina
+	return saves.write({"player":snapshot,"home":home.snapshot(),"sparring_rewarded":ring.rewarded,"money":money,"items":items,"hour":world.hour,
 		"relay_life":radio.life,"job":story.job,"step":story.step,"timer":story.timer,"wanted":wanted,"suspicion":suspicion})
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not ui: return
+	if not ui or mode=="home_rest": return
 	if event.is_action_pressed("pause"):
 		if ui.consume_overlay_back(): return
 		if mode == "game": _overlay("pause")
@@ -248,7 +290,20 @@ func _near(pos: Vector3, radius: float) -> bool:
 	return Vector2(diff.x,diff.z).length() <= radius
 
 func _interact() -> void:
-	if _near(radio.CONTACT,4):
+	if home.inside:
+		_home_interact()
+	elif not player.in_car and _near(home.ADDRESS,3):
+		if wanted>0 or ring.stage!=ring.Stage.IDLE:
+			_say("Finish the active chase before going home.")
+			return
+		_home_travel(true)
+	elif not player.in_car and _near(ring.CENTER,3.5) and ring.stage==ring.Stage.IDLE:
+		if wanted>0:
+			_say("Teo will wait until the patrol leaves.")
+			return
+		_overlay("spar_offer")
+		ui.sparring_offer(ring.rewarded)
+	elif _near(radio.CONTACT,4):
 		_talk("Inez")
 	elif not story.finished() and _near(story.target(),7.5):
 		var result: Dictionary = story.advance(player.in_car)
@@ -273,6 +328,57 @@ func _interact() -> void:
 			_save()
 	elif _near_pedestrian():
 		_talk("Harbor local")
+
+func _home_interact() -> void:
+	var activity := home.activity(player.global_position)
+	if activity=="leave":
+		_home_travel(false)
+	elif not activity.is_empty():
+		_overlay("home_menu")
+		ui.home_menu(activity,home.family_status,items,story.timer>0)
+
+func _home_travel(entering: bool) -> void:
+	home.inside = entering
+	player.indoors = entering
+	var destination := home.ENTRY if entering else home.ADDRESS+Vector3(-1.1,.09,0)
+	player.relocate(destination,0.0 if entering else PI*.5)
+	_save()
+	_say("Anchor Lofts  /  Apartment 12B" if entering else "Tideglass Harbor")
+
+func _rest(together: bool) -> void:
+	mode = "home_rest"
+	ui.nightfall(together)
+	await get_tree().create_timer(1.2).timeout
+	if together:
+		home.family_status=2
+		home.mornings=0
+	else:
+		var joined := home.rest()
+		if joined: _say("Welcome home, Lio. The crib is ready beside the bed.")
+	world.hour = 7.0
+	player.health = 100
+	player.stamina = 100
+	_save()
+	_resume()
+
+func _punch(facing: Vector3) -> void:
+	if ring.punch(player,facing) and ring.opponent_health==0:
+		_finish_spar("win")
+
+func _finish_spar(outcome: String) -> void:
+	ring.finish(player)
+	player.sparring = false
+	match outcome:
+		"win":
+			if not ring.rewarded:
+				ring.rewarded = true
+				money += ring.PRIZE
+				_say("Round won  /  Teo awarded $55.")
+			else:
+				_say("Round won  /  Well sparred.")
+		"loss": _say("Teo wins this round. Ask him for a rematch.")
+		_: _say("Practice ended. Return to the court to try again.")
+	_save()
 
 func _talk(name_text: String) -> void:
 	speaker = name_text
@@ -314,6 +420,13 @@ func _process(delta: float) -> void:
 	elapsed += delta
 	plane.tick(delta)
 	radio.tick(delta)
+	if ring.stage!=ring.Stage.IDLE:
+		var outcome := ring.tick(delta,player)
+		match outcome:
+			"tag": _say("Caught him. Use a punch or guard against Teo’s counter.")
+			"blocked": _say("Guard absorbed most of the hit.")
+			"hit": _say("Teo landed a hit.")
+			"draw","loss": _finish_spar(outcome)
 	notice_time -= delta
 	autosave += delta
 	if autosave > 35:
@@ -341,10 +454,10 @@ func _process(delta: float) -> void:
 				_say("Released at dispatch  ·  $25 citation")
 		else: custody = maxf(0,custody-delta)
 	patrol.tick(delta,wanted,last_seen)
-	marker.visible = radio.life >= 0 or not story.finished()
+	marker.visible = not home.inside and (ring.stage!=ring.Stage.IDLE or radio.life >= 0 or not story.finished())
 	marker.position = _destination() + Vector3.UP*0.24
 	marker_label.position.y = 2.65 + sin(elapsed*2)*0.12
-	marker_label.text = "◆   RELAY" if radio.life>0 else "◆   INEZ" if radio.life==0 else "◆   DISPATCH" if story.step < 0 else "◆   OBJECTIVE"
+	marker_label.text = "◆   TEO" if ring.stage!=ring.Stage.IDLE else "◆   RELAY" if radio.life>0 else "◆   INEZ" if radio.life==0 else "◆   DISPATCH" if story.step < 0 else "◆   OBJECTIVE"
 	hud_timer -= delta
 	if hud_timer <= 0:
 		hud_timer = 0.09
@@ -352,6 +465,7 @@ func _process(delta: float) -> void:
 		_update_hud()
 
 func _destination() -> Vector3:
+	if ring.stage!=ring.Stage.IDLE: return ring.target()
 	if radio.life > 0: return radio.drone.position
 	if radio.life == 0: return radio.CONTACT
 	return story.target()
@@ -370,6 +484,14 @@ func _update_hud() -> void:
 		if plane.returning: hint = "Guided landing in progress"
 		elif plane.airborne: hint = "%s / %s climb / descend  ·  %s land" % [_key("jump"),_key("sprint"),_key("interact")]
 		else: hint = "%s accelerate  ·  hold %s to take off  ·  %s exit" % [_key("forward"),_key("jump"),_key("vehicle")]
+	elif home.inside:
+		var activity := home.activity(player.global_position)
+		var labels := {"leave":"Go outside","partner":"Talk to Elena","bed":"Rest","dining":"Eat at home","child":"Check on Lio"}
+		if labels.has(activity): hint = "%s  ·  %s" % [_key("interact"),labels[activity]]
+	elif ring.stage==ring.Stage.CHASE: hint = "Catch Teo  ·  %ds" % ceili(ring.round_time)
+	elif ring.stage==ring.Stage.SPAR: hint = "%s punch  ·  %s guard  ·  Teo %d HP" % [_key("melee"),_key("aim"),ring.opponent_health]
+	elif not player.in_car and _near(home.ADDRESS,3): hint = "%s  ·  Enter apartment" % _key("interact")
+	elif not player.in_car and _near(ring.CENTER,3.5): hint = "%s  ·  Talk to Teo" % _key("interact")
 	elif not player.in_car and _near(plane.position,5): hint = "%s  ·  Board aircraft" % _key("vehicle")
 	elif _near(radio.CONTACT,4): hint = "%s  ·  Talk to Inez" % _key("interact")
 	elif not story.finished() and _near(story.target(),7.5): hint = "%s  ·  %s" % [_key("interact"),"Meet dispatch" if story.step < 0 else "Handle objective"]
@@ -381,6 +503,12 @@ func _update_hud() -> void:
 	if custody > 0: hint = "PATROL  ·  Detaining"
 	var cam := get_viewport().get_camera_3d()
 	ui.update_hud({"health":player.health,"stamina":player.stamina,"speed":player.speed_kmh,"fuel":player.fuel,"in_car":player.in_car,
-		"ammo":player.ammo,"money":money,"items":items,"wanted":wanted,"hour":world.hour,"weather":world.weather_name,
-		"objective":radio.objective() if radio.life>=0 else story.objective(),"hint":hint,"flight":plane.occupied,"airspeed":plane.speed*3.6,"altitude":maxf(0.0,plane.position.y-plane.PARKING.y),"pos":plane.position if plane.occupied else player.global_position,"target":_destination(),"mission":"Dead Air" if radio.life>=0 else story.title(),
+		"unarmed":home.inside or player.sparring,"ammo":player.ammo,"money":money,"items":items,"wanted":wanted,"hour":world.hour,"weather":world.weather_name,
+		"objective":_objective_text(),"hint":hint,"flight":plane.occupied,"airspeed":plane.speed*3.6,"altitude":maxf(0.0,plane.position.y-plane.PARKING.y),"pos":home.ADDRESS if home.inside else plane.position if plane.occupied else player.global_position,"target":_destination(),"mission":"Anchor Lofts" if home.inside else "Harbor Sparring" if ring.stage!=ring.Stage.IDLE else "Dead Air" if radio.life>=0 else story.title(),
 		"notice":notice if notice_time > 0 else "","heading":cam.global_rotation.y if cam else 0.0})
+
+func _objective_text() -> String:
+	if home.inside: return "Eat at the table, rest, or spend time with Elena"
+	if ring.stage==ring.Stage.CHASE: return "Catch Teo in the park"
+	if ring.stage==ring.Stage.SPAR: return "Finish the sparring round"
+	return radio.objective() if radio.life>=0 else story.objective()

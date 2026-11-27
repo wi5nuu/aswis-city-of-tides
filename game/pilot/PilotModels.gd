@@ -161,10 +161,10 @@ func car(parent: Node3D) -> Dictionary:
 		lights.append(light)
 	return {"body":body,"wheels":wheels,"lights":lights,"doors":doors,"brakes":brake_lenses,"lens_dim":tail,"lens_bright":mat("ff251d",.1,.15,3.2)}
 
-func human(p: Node3D) -> Dictionary:
-	var skin := mat("aa6d50",0,.74)
+func human(p: Node3D, jacket: String = "b36a46", complexion: String = "aa6d50") -> Dictionary:
+	var skin := mat(complexion,0,.74)
 	var hair := mat("211b19")
-	var coat := mat("b36a46",0,.89)
+	var coat := mat(jacket,0,.89)
 	var rib := mat("74432f")
 	var pants := mat("283745",0,.86)
 	var shoe := mat("353337")

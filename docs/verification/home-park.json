@@ -1,0 +1,94 @@
+{
+	"captures": [
+		"08-harbor-sparring.png",
+		"09-anchor-lofts.png"
+	],
+	"checks": [
+		{
+			"detail": "",
+			"name": "main menu",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "Teo runs in the park chase",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "tag switches chase to sparring",
+			"passed": true
+		},
+		{
+			"detail": "4.0",
+			"name": "opponent reaches player and guard reduces damage",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "opponent chases a retreating player",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "four unarmed hits win sparring and earn the first prize",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "capture 08-harbor-sparring",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "E enters player apartment",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "capture 09-anchor-lofts",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "apartment meal consumes a ration and restores health",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "Elena agrees to a family plan",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "private evening fades to a title card",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "next morning retains family progress",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "three rests start the next family chapter",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "load preserves apartment, child and first sparring prize",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "apartment exit returns to Tideglass",
+			"passed": true
+		}
+	],
+	"failed_count": 0,
+	"method": "GUI buttons receive viewport mouse events. Gameplay receives physical keyboard/mouse events through Input. Objective and witness positions are assisted. QA uses isolated saves and settings.",
+	"metrics": {
+
+	},
+	"passed": true
+}
