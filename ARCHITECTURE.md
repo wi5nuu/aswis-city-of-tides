@@ -19,4 +19,5 @@ Mission targets, map data and World wayfinding agree on X/Z positions. The city 
 
 ## Rebuild
 
-From D:\aaa_gta_6 run python scripts/build.py using Python 3, curl.exe, a graphical Windows session and a Vulkan driver. The first build downloads the pinned Godot editor and Windows release template. The script imports local assets, exports, stages notices, archives the folder, extracts it into TEMP and runs two native processes before publishing to Release. Failed tests leave the previous published archive in place. Subsequent builds use cached development tools. To edit, open game/project.godot with Godot 4.4.1.
+From D:\aaa_gta_6 run python scripts/build.py using Python 3, curl.exe, a graphical Windows session and a Vulkan driver. The first build downloads the pinned Godot editor and Windows release template. The script imports local assets, exports, stages notices, archives the folder, extracts it into TEMP and runs three native processes before publishing to Release. Failed tests leave the previous published archive in place. Subsequent builds use cached development tools. To edit, open game/project.godot with Godot 4.4.1.
+

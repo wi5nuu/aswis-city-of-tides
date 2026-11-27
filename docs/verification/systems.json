@@ -1,0 +1,74 @@
+{
+	"captures": [
+		"05-promenade.png",
+		"06-night-rain.png"
+	],
+	"checks": [
+		{
+			"detail": "",
+			"name": "main menu",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "capture 05-promenade",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "weather clock advances into rain",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "rain particles enabled",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "capture 06-night-rain",
+			"passed": true
+		},
+		{
+			"detail": "5",
+			"name": "five reports escalate patrol",
+			"passed": true
+		},
+		{
+			"detail": "50",
+			"name": "detention releases player and fines wallet",
+			"passed": true
+		},
+		{
+			"detail": "75.0",
+			"name": "ration restores 30 health",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "fullscreen switch",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "return to original window mode",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "forward rebound to I",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "forward restored to W",
+			"passed": true
+		}
+	],
+	"failed_count": 0,
+	"method": "GUI buttons receive viewport mouse events. Gameplay receives physical keyboard/mouse events through Input. Objective and witness positions are assisted. QA uses isolated saves and settings.",
+	"metrics": {
+
+	},
+	"passed": true
+}

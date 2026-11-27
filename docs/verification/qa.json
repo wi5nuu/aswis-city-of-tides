@@ -1,0 +1,268 @@
+{
+	"captures": [
+		"01-main-menu.png",
+		"02-harbor.png",
+		"03-driving.png",
+		"04-map.png"
+	],
+	"checks": [
+		{
+			"detail": "",
+			"name": "main menu",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "capture 01-main-menu",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "new game via button",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "capture 02-harbor",
+			"passed": true
+		},
+		{
+			"detail": "Population 25",
+			"name": "pedestrians move",
+			"passed": true
+		},
+		{
+			"detail": "Population 12",
+			"name": "traffic moves",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "district clock advances",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "movement and stamina",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "mouse camera orbit",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "first-person camera",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "board vehicle with F",
+			"passed": true
+		},
+		{
+			"detail": "27.72 km/h",
+			"name": "accelerate and move",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "capture 03-driving",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "handbrake",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "exit vehicle",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "M district map",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "capture 04-map",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "Escape pause",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "settings open",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "quality changes",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "pause resume",
+			"passed": true
+		},
+		{
+			"detail": "(6.579791, -0.019275, 7.250378)",
+			"name": "walk public streets to (8.0, 0.0, 8.0)",
+			"passed": true
+		},
+		{
+			"detail": "(58.01251, -0.019275, 7.8242)",
+			"name": "walk public streets to (60.0, 0.0, 8.0)",
+			"passed": true
+		},
+		{
+			"detail": "(10.14398, -0.019275, 7.543895)",
+			"name": "walk public streets to (8.0, 0.0, 8.0)",
+			"passed": true
+		},
+		{
+			"detail": "(8.215026, -0.019275, -57.94962)",
+			"name": "walk public streets to (8.0, 0.0, -60.0)",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "First light reward",
+			"passed": true
+		},
+		{
+			"detail": "job=1 step=0",
+			"name": "position-assisted E at (8.0, 0.0, 8.0)",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "cold box requires vehicle",
+			"passed": true
+		},
+		{
+			"detail": "job=1 step=1",
+			"name": "position-assisted E at (-60.0, 0.0, 8.0)",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "cold box starts deadline",
+			"passed": true
+		},
+		{
+			"detail": "job=2 step=-1",
+			"name": "position-assisted E at (8.0, 0.0, 60.0)",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "Cold chain reward",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "fuel station purchase",
+			"passed": true
+		},
+		{
+			"detail": "job=2 step=0",
+			"name": "position-assisted E at (8.0, 0.0, 8.0)",
+			"passed": true
+		},
+		{
+			"detail": "job=2 step=1",
+			"name": "position-assisted E at (8.0, 0.0, -60.0)",
+			"passed": true
+		},
+		{
+			"detail": "job=2 step=2",
+			"name": "position-assisted E at (8.0, 0.0, 60.0)",
+			"passed": true
+		},
+		{
+			"detail": "job=3 step=-1",
+			"name": "position-assisted E at (8.0, 0.0, 8.0)",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "After the tide reward and free roam",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "market buys ration",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "Tab inventory opens",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "inventory consumes ration",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "pulse charge consumed",
+			"passed": true
+		},
+		{
+			"detail": "positioned near pedestrian",
+			"name": "witness reports discharge",
+			"passed": true
+		},
+		{
+			"detail": "before=8 after=8",
+			"name": "reload replenishes clip",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "manual save writes",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "pause load restores",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "continue from menu",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "checksum recovery from newest damaged QA slot",
+			"passed": true
+		}
+	],
+	"failed_count": 0,
+	"method": "GUI buttons receive viewport mouse events. Gameplay receives physical keyboard/mouse events through Input. Objective and witness positions are assisted. QA uses isolated saves and settings.",
+	"metrics": {
+		"adapter": "NVIDIA GeForce RTX 5050 Laptop GPU",
+		"average_fps": 60.7485230515333,
+		"frame_count": 180,
+		"gpu_memory_engine_bytes": 177496448.0,
+		"max_ms": 19.579,
+		"median_ms": 16.675,
+		"p95_ms": 18.152,
+		"p99_ms": 19.094,
+		"quality": 2,
+		"render_method": "mobile",
+		"scenario": "Active on-foot spawn view, moving traffic, after short warm-up; frame_post_draw wall-clock intervals.",
+		"static_memory_engine_bytes": 0,
+		"window_pixels": "(1920, 1080)"
+	},
+	"passed": true
+}
