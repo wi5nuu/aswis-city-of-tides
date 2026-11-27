@@ -6,6 +6,8 @@ config/description="Tideglass Harbor"
 run/main_scene="res://Main.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Tideglass Studio/Vice Reality"
+[audio]
+general/text_to_speech=true
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720

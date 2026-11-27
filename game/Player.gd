@@ -103,9 +103,12 @@ func _ready() -> void:
 func _emitter(parent: Node3D, offset: Vector3) -> Node3D:
 	var mount := _models.joint(parent,offset)
 	var shell := _models.mat("354b55",.58,.34)
-	var casing := _models.mat("cc8751",.37,.4)
+	var casing := _models.mat("242a2a",.12,.75)
 	_models.box(mount,Vector3.ZERO,Vector3(.08,.09,.23),shell)
-	_models.box(mount,Vector3(0,-.06,.04),Vector3(.055,.10,.065),casing)
+	_models.box(mount,Vector3(0,-.065,.048),Vector3(.057,.13,.071),casing).rotation.x = -.24
+	_models.box(mount,Vector3(0,-.024,-.119),Vector3(.062,.055,.032),shell)
+	_models.box(mount,Vector3(0,.053,-.084),Vector3(.021,.027,.032),casing)
+	_models.box(mount,Vector3(0,.053,.084),Vector3(.071,.023,.03),casing)
 	for z in [-.12,-.08,-.04]:
 		_models.box(mount,Vector3(0,.017,z),Vector3(.084,.065,.013),_models.mat("59f5d9",.2,.3,1.7))
 	return mount
@@ -363,7 +366,9 @@ func _drive(dt: float) -> void:
 		wheel.rotation.x -= _drive_speed*dt/.35
 		if i<2:
 			wheel.rotation.y = _steer*.36
-	_engine.pitch_scale = .85 + fmod(absf(_drive_speed),7.7)*.10 + absf(_drive_speed)*.014
+	var engine_load := absf(throttle) if not handbrake else 0.0
+	_engine.pitch_scale = lerpf(_engine.pitch_scale,.83+speed_kmh*.009+engine_load*.23,minf(dt*5,1))
+	_engine.volume_db = lerpf(_engine.volume_db,-16+engine_load*8,minf(dt*4,1))
 	if Input.is_action_just_pressed("horn"):
 		_horn.play()
 	if absf(_drive_speed)>2 and _camera_idle>1.25 and not first_person:

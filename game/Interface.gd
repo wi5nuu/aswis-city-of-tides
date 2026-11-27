@@ -54,6 +54,8 @@ func _signal_quality() -> void:
 	command.emit("quality:%d" % int(cfg.get_value("display","quality",2)))
 
 func _clear(next: String) -> void:
+	if screen=="talk" and next!="talk" and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+		DisplayServer.tts_stop()
 	for child in root.get_children():
 		root.remove_child(child)
 		child.queue_free()
@@ -239,6 +241,7 @@ func _settings() -> void:
 	left.add_child(slider)
 	nodes.volume=_label(left,"%d%%" % int(slider.value),16,MUTED,mono_font)
 	slider.value_changed.connect(_volume_changed)
+	_button(left,"NPC voice    "+("On" if cfg.get_value("audio","npc_voice",true) else "Off"),_toggle_voice)
 	_label(left,"KEYBOARD AND MOUSE",16,GOLD,mono_font)
 	var guide:=_label(left,"Select a binding, then press a key or mouse button.",17,MUTED)
 	guide.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -439,7 +442,10 @@ func update_hud(latest:Dictionary) -> void:
 	nodes.hp.value=hp
 	nodes.sp.value=sp
 	nodes.vitalstext.text="HP %3d    STA %3d" % [hp,sp]
-	if data.get("in_car",false):
+	if data.get("flight",false):
+		nodes.readout.text="%03d  km/h" % int(data.airspeed)
+		nodes.detail.text="ALTITUDE  %d m" % int(data.altitude)
+	elif data.get("in_car",false):
 		nodes.readout.text="%03d  km/h" % int(absf(float(data.get("speed",0))))
 		nodes.detail.text="FUEL    %d%%" % int(data.get("fuel",100))
 	else:
@@ -447,7 +453,26 @@ func update_hud(latest:Dictionary) -> void:
 		nodes.detail.text="HARBOR SERVICE ISSUE"
 	nodes.hint.text=str(data.get("hint",""))
 	nodes.toast.text=str(data.get("notice",""))
-	nodes.reticle.visible=not data.get("in_car",false) and Input.is_action_pressed("aim")
+	nodes.reticle.visible=not data.get("flight",false) and not data.get("in_car",false) and Input.is_action_pressed("aim")
+
+func _toggle_voice() -> void:
+	cfg.set_value("audio","npc_voice",not cfg.get_value("audio","npc_voice",true))
+	cfg.save(settings_file)
+	_settings()
+
+func _speak_dialogue(speaker: String, line: String) -> void:
+	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH) or not cfg.get_value("audio","npc_voice",true):
+		return
+	var voices := DisplayServer.tts_get_voices_for_language("en")
+	var volume := int(cfg.get_value("display","volume",80))
+	if voices.is_empty() or volume<=0: return
+	var voice := voices[0]
+	var preferred := "zira" if speaker=="Inez" else "david"
+	for candidate in voices:
+		if preferred in candidate.to_lower():
+			voice = candidate
+			break
+	DisplayServer.tts_speak(line,voice,volume,1.0,.95,1,true)
 
 func conversation(speaker: String, life: int) -> void:
 	_clear("talk")
@@ -458,6 +483,7 @@ func conversation(speaker: String, life: int) -> void:
 		if life > 0: line = "Still hearing static. Look for the orange relay at the north pier."
 		if life == 0: line = "I can hear the ferries again. Here's what I owe you."
 	_label(panel,line,22,PAPER)
+	_speak_dialogue(speaker,line)
 	var choices := _stack(panel,8)
 	choices.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	if speaker == "Inez":

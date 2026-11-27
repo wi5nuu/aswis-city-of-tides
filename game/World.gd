@@ -33,6 +33,7 @@ func _ready() -> void:
 	make_materials()
 	make_sky()
 	make_streets()
+	make_airfield()
 	make_district()
 	make_coast()
 	make_people()
@@ -194,11 +195,32 @@ func make_streets() -> void:
 				palm(Vector3(x-14,0,z+side*21.7),5.0+rng.randf()*1.8)
 				streetlight(Vector3(x+11,0,z+side*22.4),side)
 				bench(Vector3(x+4,0,z+side*20.5))
-	for x in [-148,148]:
+	for x in [-148]:
 		collider(Vector3(x,1.0,5),Vector3(.55,3,283))
 		box(Vector3(x,.39,5),Vector3(.55,.8,283),"stone")
+	collider(Vector3(148,1,-9),Vector3(.55,3,252))
+	box(Vector3(148,.39,-9),Vector3(.55,.8,252),"stone")
 	collider(Vector3(0,1,144),Vector3(296,3,.5))
 	box(Vector3(0,.4,144),Vector3(296,.8,.5),"stone")
+
+func make_airfield() -> void:
+	box(Vector3(235,-.28,0),Vector3(174,.5,326),"grass")
+	collider(Vector3(235,-.25,0),Vector3(174,.5,326))
+	box(Vector3(192,.011,120),Vector3(94,.04,15),"asphalt")
+	box(Vector3(236,.01,0),Vector3(24,.04,302),"asphalt")
+	box(Vector3(205,.01,97),Vector3(40,.04,32),"pavement")
+	for z in range(-143,144,11):
+		box(Vector3(236,.046,z),Vector3(.30,.015,5.8),"roadwhite")
+		for x in [224,248]:
+			box(Vector3(x,.06,z),Vector3(.21,.12,.45),"light")
+	for z in [-143,143]:
+		for x in range(227,246,2):
+			box(Vector3(x,.046,z),Vector3(.52,.015,4),"roadwhite")
+	building(Vector3(196,0,86),Vector2(21,14),5,0,"TIDEGLASS AIRFIELD",1)
+	wayfinding(Vector3(216,0,112),"AIRFIELD")
+	box(Vector3(266,4.1,70),Vector3(2,8.2,2),"metal")
+	box(Vector3(266,8.8,70),Vector3(5,2,5),"glass")
+	box(Vector3(266,9.9,70),Vector3(5.4,.3,5.4),"slate")
 
 func traffic_signal(p:Vector3,axis_x:bool) -> void:
 	put("round",p+Vector3(0,2,0),Vector3(.12,4,.12),"metal")
@@ -249,7 +271,8 @@ func make_district() -> void:
 	# Outer skyline counterbalances the open northern sea.
 	for i in range(18):
 		var side:int=1 if i%2==0 else -1
-		var p:=Vector3(side*(168+rng.randf_range(0,28)),0,-110+(i/2)*29)
+		var border := 335 if side>0 else 168
+		var p:=Vector3(side*(border+rng.randf_range(0,28)),0,-110+(i/2)*29)
 		kenney_building(p,3+i%2,rng.randf_range(14,23))
 	for i in range(9):
 		kenney_building(Vector3(-146+i*36,0,168+rng.randf_range(0,16)),i%5,rng.randf_range(15,22))
@@ -438,7 +461,7 @@ func make_people() -> void:
 		unit.position=unit.route[unit.waypoint-1].lerp(unit.route[unit.waypoint],.29+(i%4)*.11)
 		add_child(unit)
 		traffic.append(unit)
-	for i in range(25):
+	for i in range(80):
 		var unit:=ACTOR.new()
 		unit.pedestrian(i)
 		var ix:int=i%4
@@ -447,10 +470,14 @@ func make_people() -> void:
 		var cz:float=-90.0+iz*60
 		var r:=19.45 + (i%3)*.63
 		unit.route=PackedVector3Array([Vector3(cx-r,.10,cz-r),Vector3(cx+r,.10,cz-r),Vector3(cx+r,.10,cz+r),Vector3(cx-r,.10,cz+r)])
+		if i>=25:
+			var festival_center := Vector3(30 if i%3 else -30,.10,30 if i%2 else -30)
+			var sidewalk := 20.2+(i%4)*.7
+			unit.route=PackedVector3Array([festival_center+Vector3(-sidewalk,0,-sidewalk),festival_center+Vector3(sidewalk,0,-sidewalk),festival_center+Vector3(sidewalk,0,sidewalk),festival_center+Vector3(-sidewalk,0,sidewalk)])
 		if i%2:
 			unit.route.reverse()
 		unit.waypoint=(i+1)%4
-		unit.position=unit.route[i%4].lerp(unit.route[unit.waypoint],.16+(i%5)*.14)
+		unit.position=unit.route[i%4].lerp(unit.route[unit.waypoint],.08+fposmod(i*.618, .84))
 		add_child(unit)
 		pedestrians.append(unit)
 
@@ -465,7 +492,7 @@ func set_quality(index:int) -> void:
 		traffic[i].hitbox.collision_layer = 1 if traffic[i].visible else 0
 		traffic[i].process_mode=Node.PROCESS_MODE_INHERIT if traffic[i].visible else Node.PROCESS_MODE_DISABLED
 	for i in range(pedestrians.size()):
-		pedestrians[i].visible=i<[9,15,21,25,25][quality]
+		pedestrians[i].visible=i<[18,33,56,80,80][quality]
 		pedestrians[i].hitbox.collision_layer = 8 if pedestrians[i].visible else 0
 
 func update_sky() -> void:

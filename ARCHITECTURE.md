@@ -7,6 +7,7 @@ Godot 4.4.1 uses Vulkan Mobile and native Windows x64 export templates. Main.tsc
 | World.gd and world_art | Deterministic 16-block layout, skyline, coast, scanned materials, static collision, batched meshes, sky, rain, daylight, traffic signals |
 | AmbientActor.gd | Shared vehicle and pedestrian materials and meshes, waypoint activity, spacing, witness reaction and pulse stun |
 | Player.gd and pilot | Kinematic capsule, yaw orbit and obstacle probe, rig animation, Tern body, input, wheel animation, traction, health, fuel and spatial audio |
+| Plane.gd | Light-aircraft controls, cockpit audio, flight camera and guided runway approach |
 | Patrol.gd | Grid patrol, reported position, sight query, search movement and emergency lights |
 | Contracts.gd | Ordered stop arrays, requirements, timed delivery, completion and rewards |
 | Main.gd | Wanted decay, custody, purchases, food, checkpoint autosaves and active/pause state |
@@ -19,5 +20,5 @@ Mission targets, map data and World wayfinding agree on X/Z positions. The city 
 
 ## Rebuild
 
-From D:\aaa_gta_6 run python scripts/build.py using Python 3, curl.exe, a graphical Windows session and a Vulkan driver. The first build downloads the pinned Godot editor and Windows release template. The script imports local assets, exports, stages notices, archives the folder, extracts it into TEMP and runs three native processes before publishing to Release. Failed tests leave the previous published archive in place. Subsequent builds use cached development tools. To edit, open game/project.godot with Godot 4.4.1.
+From D:\aaa_gta_6 run python scripts/build.py using Python 3, curl.exe, a graphical Windows session and a Vulkan driver. The first build downloads the pinned Godot editor and Windows release template. The script imports local assets, exports, stages notices, archives the folder, extracts it into TEMP and runs four native processes before publishing to Release. Failed tests leave the previous published archive in place. Subsequent builds use cached development tools. To edit, open game/project.godot with Godot 4.4.1.
 

@@ -8,6 +8,7 @@ const ROAD := Color("#80928a")
 const GOLD := Color("#f2ae62")
 const PAPER := Color("#f1ecdb")
 const SITES := {
+	"Airfield": Vector2(236, 102),
 	"Dispatch": Vector2(8, 8),
 	"Market": Vector2(60, 8),
 	"Fuel": Vector2(-60, 8),
@@ -21,10 +22,12 @@ var data := {}
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), BACK)
-	var scale_factor := minf(size.x, size.y) / (356.0 if expanded else 120.0)
+	var scale_factor := minf(size.x, size.y) / (640.0 if expanded else 120.0)
 	var pos: Vector3 = data.get("pos", Vector3.ZERO)
 	var origin := size * 0.5
-	if not expanded:
+	if expanded:
+		origin -= Vector2(62,0)*scale_factor
+	else:
 		origin -= Vector2(pos.x, pos.z) * scale_factor
 	var sea_y := origin.y - 151.0 * scale_factor
 	draw_rect(Rect2(0, 0, size.x, maxf(sea_y, 0)), SEA)
@@ -41,6 +44,7 @@ func _draw() -> void:
 		draw_line(Vector2(c.x,sea_y), Vector2(c.x,size.y), ROAD, maxf(2, 3.4 * scale_factor))
 		if i >= -2:
 			draw_line(Vector2(0,c.y),Vector2(size.x,c.y),ROAD,maxf(2,3.4*scale_factor))
+	draw_rect(Rect2(origin + Vector2(224,-151)*scale_factor,Vector2(24,302)*scale_factor),ROAD)
 	var font := ThemeDB.fallback_font
 	for site_name in SITES:
 		var point: Vector2 = origin + SITES[site_name] * scale_factor

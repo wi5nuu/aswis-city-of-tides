@@ -27,7 +27,7 @@
 			"passed": true
 		},
 		{
-			"detail": "Population 25",
+			"detail": "Population 80",
 			"name": "pedestrians move",
 			"passed": true
 		},
@@ -59,6 +59,11 @@
 		{
 			"detail": "",
 			"name": "board vehicle with F",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "car engine audio starts on boarding",
 			"passed": true
 		},
 		{
@@ -122,13 +127,8 @@
 			"passed": true
 		},
 		{
-			"detail": "(9.967227, -0.019275, 7.484249)",
-			"name": "walk public streets to (8.0, 0.0, 8.0)",
-			"passed": true
-		},
-		{
-			"detail": "(8.614719, -0.019275, -58.0096)",
-			"name": "walk public streets to (8.0, 0.0, -60.0)",
+			"detail": "job=1 step=-1",
+			"name": "position-assisted E at (8.0, 0.0, -60.0)",
 			"passed": true
 		},
 		{
@@ -251,13 +251,13 @@
 	"method": "GUI buttons receive viewport mouse events. Gameplay receives physical keyboard/mouse events through Input. Objective and witness positions are assisted. QA uses isolated saves and settings.",
 	"metrics": {
 		"adapter": "NVIDIA GeForce RTX 5050 Laptop GPU",
-		"average_fps": 60.9230656757417,
+		"average_fps": 60.6807162751749,
 		"frame_count": 180,
-		"gpu_memory_engine_bytes": 188790912.0,
-		"max_ms": 19.908,
-		"median_ms": 16.68,
-		"p95_ms": 17.099,
-		"p99_ms": 19.032,
+		"gpu_memory_engine_bytes": 187276480.0,
+		"max_ms": 21.239,
+		"median_ms": 16.69,
+		"p95_ms": 20.071,
+		"p99_ms": 20.947,
 		"quality": 2,
 		"render_method": "mobile",
 		"scenario": "Active on-foot spawn view, moving traffic, after short warm-up; frame_post_draw wall-clock intervals.",

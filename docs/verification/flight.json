@@ -1,0 +1,58 @@
+{
+	"captures": [
+		"07-flight.png"
+	],
+	"checks": [
+		{
+			"detail": "",
+			"name": "main menu",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "Ultra enables 80 pedestrians",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "F boards the aircraft",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "aircraft takes off using throttle and climb",
+			"passed": true
+		},
+		{
+			"detail": "(10.06304, 110.1524, -0.38794)",
+			"name": "player steers over Tideglass",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "capture 07-flight",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "E requests runway approach",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "aircraft lands and stops",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "F exits after landing",
+			"passed": true
+		}
+	],
+	"failed_count": 0,
+	"method": "GUI buttons receive viewport mouse events. Gameplay receives physical keyboard/mouse events through Input. Objective and witness positions are assisted. QA uses isolated saves and settings.",
+	"metrics": {
+
+	},
+	"passed": true
+}

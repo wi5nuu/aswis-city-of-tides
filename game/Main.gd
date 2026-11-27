@@ -10,6 +10,7 @@ var ui
 var patrol
 var radio = preload("res://RadioJob.gd").new()
 var speaker := ""
+var plane := preload("res://Plane.gd").new()
 var marker := Node3D.new()
 var mode := "menu"
 var money := 75
@@ -32,6 +33,7 @@ var marker_label := Label3D.new()
 func _ready() -> void:
 	test_mode = "--qa" in OS.get_cmdline_user_args()
 	if test_mode:
+		get_tree().auto_accept_quit = false
 		saves.folder = "user://qa/"
 		DirAccess.make_dir_recursive_absolute(saves.folder)
 	_install_actions()
@@ -42,6 +44,7 @@ func _ready() -> void:
 	add_child(player)
 	new_player = player.get_snapshot().duplicate(true)
 	add_child(radio)
+	add_child(plane)
 	player.pulse_hit.connect(_impact)
 	player.fired.connect(_crime)
 	_build_marker()
@@ -94,6 +97,7 @@ func _build_marker() -> void:
 
 func _front() -> void:
 	mode = "menu"
+	plane.set_active(false)
 	player.set_active(false)
 	world.set_process(true)
 	marker.visible = false
@@ -102,7 +106,8 @@ func _front() -> void:
 
 func _resume() -> void:
 	mode = "game"
-	player.set_active(true)
+	player.set_active(not plane.occupied)
+	plane.set_active(true)
 	world.process_mode = Node.PROCESS_MODE_INHERIT
 	world.set_process(true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -111,6 +116,7 @@ func _resume() -> void:
 
 func _overlay(which: String) -> void:
 	mode = which
+	plane.set_active(false)
 	player.set_active(false)
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -131,6 +137,8 @@ func _command(action: String) -> void:
 			items = 1
 			_clear_heat()
 			story.reset()
+			plane.reset()
+			player.camera.make_current()
 			radio.restore(-1)
 			player.restore_snapshot(new_player.duplicate(true))
 			world.hour = 16.2
@@ -143,6 +151,8 @@ func _command(action: String) -> void:
 			if data.is_empty():
 				_say("No readable harbor save was found.")
 				return
+			plane.reset()
+			player.camera.make_current()
 			player.restore_snapshot(data.player)
 			story.restore(data)
 			radio.restore(data.get("relay_life",-1))
@@ -190,6 +200,7 @@ func _command(action: String) -> void:
 			world.process_mode = Node.PROCESS_MODE_INHERIT
 			_front()
 		"quit":
+			if test_mode: return
 			if mode != "menu": _save()
 			get_tree().quit()
 
@@ -209,7 +220,28 @@ func _unhandled_input(event: InputEvent) -> void:
 			if mode == screen: _resume()
 			elif mode == "game": _overlay(screen)
 			return
-	if mode == "game" and event.is_action_pressed("interact"): _interact()
+	if mode != "game": return
+	if event.is_action_pressed("vehicle"):
+		if plane.occupied:
+			if plane.airborne or plane.speed>1:
+				_say("Land and stop before leaving the plane.")
+			else:
+				player.global_position = plane.position + Vector3(-3,-.88,0)
+				plane.reset()
+				player.camera.make_current()
+				player.set_active(true)
+			return
+		if not player.in_car and _near(plane.position,5):
+			if wanted>0:
+				_say("Clear the patrol alert before boarding.")
+			else:
+				player.set_active(false)
+				plane.board()
+				plane.set_active(true)
+			return
+	if event.is_action_pressed("interact"):
+		if plane.occupied: plane.request_return()
+		else: _interact()
 
 func _near(pos: Vector3, radius: float) -> bool:
 	var diff: Vector3 = player.global_position - pos
@@ -280,6 +312,7 @@ func _clear_heat() -> void:
 func _process(delta: float) -> void:
 	if mode != "game" or not player: return
 	elapsed += delta
+	plane.tick(delta)
 	radio.tick(delta)
 	notice_time -= delta
 	autosave += delta
@@ -333,7 +366,12 @@ func _key(action: String) -> String:
 
 func _update_hud() -> void:
 	var hint := ""
-	if _near(radio.CONTACT,4): hint = "%s  ·  Talk to Inez" % _key("interact")
+	if plane.occupied:
+		if plane.returning: hint = "Guided landing in progress"
+		elif plane.airborne: hint = "%s / %s climb / descend  ·  %s land" % [_key("jump"),_key("sprint"),_key("interact")]
+		else: hint = "%s accelerate  ·  hold %s to take off  ·  %s exit" % [_key("forward"),_key("jump"),_key("vehicle")]
+	elif not player.in_car and _near(plane.position,5): hint = "%s  ·  Board aircraft" % _key("vehicle")
+	elif _near(radio.CONTACT,4): hint = "%s  ·  Talk to Inez" % _key("interact")
 	elif not story.finished() and _near(story.target(),7.5): hint = "%s  ·  %s" % [_key("interact"),"Meet dispatch" if story.step < 0 else "Handle objective"]
 	elif _near(Contracts.STORE,6): hint = "%s  ·  Buy ration  $8" % _key("interact")
 	elif _near(Contracts.FUEL,7): hint = "%s  ·  Refuel  $15" % _key("interact")
@@ -344,5 +382,5 @@ func _update_hud() -> void:
 	var cam := get_viewport().get_camera_3d()
 	ui.update_hud({"health":player.health,"stamina":player.stamina,"speed":player.speed_kmh,"fuel":player.fuel,"in_car":player.in_car,
 		"ammo":player.ammo,"money":money,"items":items,"wanted":wanted,"hour":world.hour,"weather":world.weather_name,
-		"objective":radio.objective() if radio.life>=0 else story.objective(),"hint":hint,"pos":player.global_position,"target":_destination(),"mission":"Dead Air" if radio.life>=0 else story.title(),
+		"objective":radio.objective() if radio.life>=0 else story.objective(),"hint":hint,"flight":plane.occupied,"airspeed":plane.speed*3.6,"altitude":maxf(0.0,plane.position.y-plane.PARKING.y),"pos":plane.position if plane.occupied else player.global_position,"target":_destination(),"mission":"Dead Air" if radio.life>=0 else story.title(),
 		"notice":notice if notice_time > 0 else "","heading":cam.global_rotation.y if cam else 0.0})

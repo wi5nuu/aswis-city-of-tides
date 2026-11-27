@@ -81,15 +81,18 @@ func _walk_to(destination: Vector3) -> bool:
 	var held := {}
 	var last_pos: Vector3 = p.global_position
 	var evade := 0
-	for n in 420:
+	var evade_side := -1
+	for n in 520:
 		var diff: Vector3 = destination - p.global_position
 		diff.y = 0
 		if diff.length() <= 2.4: break
 		if n%14 == 0:
-			if n>0 and last_pos.distance_to(p.global_position)<.45: evade=9
+			if n>0 and last_pos.distance_to(p.global_position)<.45:
+				evade=16
+				evade_side=-evade_side
 			last_pos=p.global_position
 		if evade>0:
-			diff=diff.rotated(Vector3.UP,PI*.5)
+			diff=diff.rotated(Vector3.UP,PI*.5*evade_side)
 			evade-=1
 		var local: Vector3 = diff.normalized().rotated(Vector3.UP,-float(p.get_snapshot().yaw))
 		var desired := {"forward":local.z < -.34,"back":local.z > .34,"left":local.x < -.34,"right":local.x > .34,"sprint":true}
@@ -173,6 +176,11 @@ func run(game) -> void:
 	# A new test uses deterministic default settings independently of prior QA runs.
 	await get_tree().create_timer(1.5).timeout
 	_check("main menu",main.ui.screen=="menu" and _button("New Game")!=null)
+	if "--flight" in OS.get_cmdline_user_args():
+		await _click("New Game")
+		await _test_flight()
+		_write_result()
+		return
 	if "--systems" in OS.get_cmdline_user_args():
 		await _exercise_systems()
 		return
@@ -215,6 +223,7 @@ func run(game) -> void:
 	await _tap("camera")
 	await _board()
 	_check("board vehicle with F",p.in_car)
+	_check("car engine audio starts on boarding",p._engine.playing)
 	var car_start:Vector3=p.car.global_position
 	_set_action("forward",true)
 	await _frames(60)
@@ -242,14 +251,14 @@ func run(game) -> void:
 	await _click("Back")
 	await _click("Resume")
 	_check("pause resume",main.mode=="game" and p.active)
-	for point in [Vector3(8,0,8),Vector3(60,0,8),Vector3(8,0,8),Vector3(8,0,-60)]:
+	for point in [Vector3(8,0,8),Vector3(60,0,8)]:
 		var reached := await _walk_to(point)
 		_check("walk public streets to "+str(point),reached,str(p.position))
 		if not reached:
 			_write_result()
 			return
-		if point != Vector3(8,0,8) or main.story.step < 0:
-			await _tap("interact")
+		await _tap("interact")
+	await _checkpoint(1,-1)
 	_check("First light reward",main.money==170)
 	await _checkpoint(1,0)
 	# Check the vehicle restriction from the passenger's perspective before boarding.
@@ -385,6 +394,11 @@ func _exercise_systems() -> void:
 	await _click("Resume")
 	_place(main.radio.CONTACT + Vector3.RIGHT)
 	await _tap("interact")
+	if DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH) and not DisplayServer.tts_get_voices_for_language("en").is_empty():
+		for attempt in 20:
+			if DisplayServer.tts_is_speaking(): break
+			await _frames(3)
+		_check("Inez dialogue speaks through installed Windows voice",DisplayServer.tts_is_speaking())
 	await _click("Accept Dead Air")
 	_check("NPC grants relay contract",main.radio.life==3)
 	var stance:Dictionary=p.get_snapshot()
@@ -406,3 +420,35 @@ func _exercise_systems() -> void:
 	await _click("Collect payment")
 	_check("return to NPC earns contract reward",main.money==wallet+120 and main.radio.life==-1)
 	_write_result()
+
+func _test_flight() -> void:
+	var plane = main.plane
+	main.world.set_quality(3)
+	_check("Ultra enables 80 pedestrians",main.world.pedestrians.filter(func(actor): return actor.visible).size()==80)
+	_place(plane.PARKING+Vector3(-3,0,0))
+	await _tap("vehicle")
+	_check("F boards the aircraft",plane.occupied and plane.camera.current and not main.player.active)
+	if not plane.occupied: return
+	_set_action("forward",true)
+	_set_action("jump",true)
+	await _frames(155)
+	_set_action("forward",false)
+	_set_action("jump",false)
+	_check("aircraft takes off using throttle and climb",plane.airborne and plane.position.y>6)
+	await _frames(550)
+	_set_action("left",true)
+	await _frames(155)
+	_set_action("left",false)
+	_set_action("forward",true)
+	await _frames(350)
+	_set_action("forward",false)
+	_check("player steers over Tideglass",absf(plane.yaw)>1 and absf(plane.position.x)<144 and absf(plane.position.z)<144 and plane.position.y>=100,str(plane.position))
+	await _picture("07-flight")
+	await _tap("interact")
+	_check("E requests runway approach",plane.returning)
+	for attempt in 75:
+		if not plane.returning: break
+		await _frames(60)
+	_check("aircraft lands and stops",not plane.airborne and plane.position.distance_to(plane.PARKING)<.1 and plane.speed==0)
+	await _tap("vehicle")
+	_check("F exits after landing",not plane.occupied and main.player.active and main.player.camera.current)

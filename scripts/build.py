@@ -55,7 +55,7 @@ def verify(folder,phase='qa'):
         args.append("--"+phase)
     run = subprocess.run(args,cwd=folder,env=env,timeout=225)
     if not report.exists():
-        raise RuntimeError(f"No QA report; see {log}")
+        raise RuntimeError(f"No QA report (exit {run.returncode}); see {log}")
     record = json.loads(report.read_text())
     if run.returncode or not record["passed"]:
         raise RuntimeError(str([c["name"] for c in record["checks"] if not c["passed"]]))
@@ -96,9 +96,10 @@ with TemporaryDirectory(prefix="TideglassBuild-") as temp:
         assert z.testzip() is None
         z.extractall(Path(temp)/"extracted")
     portable = Path(temp)/"extracted"/"ViceReality"
+    verify(portable,"flight")
+    verify(portable,"systems")
     verify(portable)
     verify(portable,"reopen")
-    verify(portable,"systems")
     shutil.copytree(portable,RELEASE/"ViceReality",dirs_exist_ok=True)
     shutil.copy2(archive,RELEASE/archive.name)
     checks = [RELEASE/archive.name,*sorted((RELEASE/"ViceReality").iterdir())]

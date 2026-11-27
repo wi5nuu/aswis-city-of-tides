@@ -66,6 +66,11 @@
 		},
 		{
 			"detail": "",
+			"name": "Inez dialogue speaks through installed Windows voice",
+			"passed": true
+		},
+		{
+			"detail": "",
 			"name": "NPC grants relay contract",
 			"passed": true
 		},

@@ -24,12 +24,18 @@ These images were captured from the packaged Windows game.
 
 ![Tideglass during night and rain](docs/verification/06-night-rain.png)
 
+### Flying over Tideglass
+
+![A light aircraft above Tideglass Harbor](docs/verification/07-flight.png)
+
 ## What is playable
 
 - Three courier missions and a repeatable side job, **Dead Air**. Talk to Inez at Port Radio, 12 metres south of dispatch. Disable the moving relay above the north pier with three aimed pulse shots, then return for $120.
-- Press **E** beside a pedestrian to ask for directions. Inez offers dialogue options to accept work, ask for a reminder or collect payment.
-- Third-person movement, sprinting, jumping, a switchable first-person camera and one drivable coupe.
+- Press **E** beside a pedestrian to ask for directions. Inez offers dialogue options to accept work, ask for a reminder or collect payment. Dialogue uses installed Windows text-to-speech voices and can be muted in Settings.
+- Third-person movement, sprinting, jumping, a switchable first-person camera and one drivable coupe with engine audio that reacts to acceleration.
 - Pedestrians, moving traffic, a harbor patrol and a wanted system.
+- Up to 80 pedestrians on Ultra, with extra foot traffic near the center.
+- A flyable light aircraft at Tideglass Airfield. Open the map with **M**, then follow the southeast road past the city wall. Press **F** to board, **W** to accelerate and **Space** to lift off. Use **A/D** to turn after climbing, **Shift** to descend at cruise altitude, and **E** to start the guided landing. Press **F** to exit after the aircraft stops.
 - A market, fuel station, inventory, health, stamina and money.
 - Day and night, weather, a district map, graphics and audio settings, and remappable keyboard and mouse controls.
 - Local save and load with recovery from a damaged latest save.
@@ -64,7 +70,7 @@ The script obtains the Godot editor and Windows export template if needed, expor
 
 ## Verification and assets
 
-The packaged build passed 65 automated checks across gameplay, reopening a save, and additional systems. The first mission was traversed using movement input. The remaining mission checkpoints were tested using assisted positioning. See the [test report](TEST_REPORT.md) and [performance report](PERFORMANCE_REPORT.md) for methods and limits.
+The packaged build passed 75 automated checks across gameplay, reopening a save, and additional systems. The first two stops in First Light were reached using movement input. Other mission stops used assisted positioning. The flight check starts beside the parked aircraft and uses player input through takeoff, an overflight of the city and a guided landing. See the [test report](TEST_REPORT.md) and [performance report](PERFORMANCE_REPORT.md) for methods and limits.
 
 The city includes CC0 assets from Kenney and Poly Haven. The engine and third-party asset credits are listed in [ASSET_LICENSES.md](ASSET_LICENSES.md). Project plans and remaining work are in [NEXT_ACTIONS.md](NEXT_ACTIONS.md).
 
