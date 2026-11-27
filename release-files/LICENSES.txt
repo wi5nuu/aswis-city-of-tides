@@ -1,0 +1,13 @@
+Godot 4.4.1 (MIT). Engine license and third-party notices accompany this release.
+https://godotengine.org/license/
+Kenney City Kit Commercial 2.1 (CC0), landmark building and parasol meshes.
+https://kenney.nl/assets/city-kit-commercial
+Poly Haven scanned materials and skies (CC0):
+https://polyhaven.com/license
+https://polyhaven.com/a/asphalt_04
+https://polyhaven.com/a/concrete_pavement_02
+https://polyhaven.com/a/grey_plaster_02
+https://polyhaven.com/a/damp_beach_sand
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+Other models, facade patterns, game UI, story and synthesized audio created
+for this project. System fonts are resolved by Windows.

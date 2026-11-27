@@ -1,0 +1,5 @@
+.tools/
+game/.godot/
+Release/
+out/
+*.tmp

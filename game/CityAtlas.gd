@@ -20,25 +20,25 @@ var data := {}
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), BACK)
-	var scale_factor := minf(size.x, size.y) / (206.0 if expanded else 120.0)
+	var scale_factor := minf(size.x, size.y) / (356.0 if expanded else 120.0)
 	var pos: Vector3 = data.get("pos", Vector3.ZERO)
 	var origin := size * 0.5
 	if not expanded:
 		origin -= Vector2(pos.x, pos.z) * scale_factor
-	var sea_y := origin.y - 85.0 * scale_factor
+	var sea_y := origin.y - 151.0 * scale_factor
 	draw_rect(Rect2(0, 0, size.x, maxf(sea_y, 0)), SEA)
-	for x in range(-3, 4):
-		for z in range(-1, 4):
+	for x in range(-2, 2):
+		for z in range(-2, 2):
 			var block_origin := origin + Vector2(x * 60 + 5, z * 60 + 5) * scale_factor
 			var rect := Rect2(block_origin, Vector2(50,50) * scale_factor)
-			draw_rect(rect, PARK if (x+z) % 4 == 0 else BLOCK)
+			draw_rect(rect, PARK if x == -1 and z == -1 else BLOCK)
 			for i in range(3):
 				var a := block_origin + Vector2(2, 3 + 15*i) * scale_factor
 				draw_rect(Rect2(a, Vector2(44, 12) * scale_factor), BACK.lightened(0.075))
-	for i in range(-3,4):
+	for i in range(-2,3):
 		var c := origin + Vector2(i,i) * 60.0 * scale_factor
 		draw_line(Vector2(c.x,sea_y), Vector2(c.x,size.y), ROAD, maxf(2, 3.4 * scale_factor))
-		if i >= -1:
+		if i >= -2:
 			draw_line(Vector2(0,c.y),Vector2(size.x,c.y),ROAD,maxf(2,3.4*scale_factor))
 	var font := ThemeDB.fallback_font
 	for site_name in SITES:

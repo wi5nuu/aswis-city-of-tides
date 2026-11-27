@@ -20,6 +20,7 @@ var has_save := false
 var capture := ""
 var rebind_message := ""
 var cfg := ConfigFile.new()
+var settings_file := "user://settings.cfg"
 var data := {}
 var nodes := {}
 var display_font := SystemFont.new()
@@ -35,7 +36,9 @@ func _ready() -> void:
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cfg.load("user://settings.cfg")
+	if "--qa" in OS.get_cmdline_user_args():
+		settings_file = "user://qa/settings.cfg"
+	cfg.load(settings_file)
 	for action: String in ACTIONS:
 		if cfg.has_section_key("bindings",action):
 			var event = cfg.get_value("bindings",action)
@@ -258,7 +261,7 @@ func _settings() -> void:
 func _cycle_quality() -> void:
 	var q:=(int(cfg.get_value("display","quality",2))+1)%TITLES.size()
 	cfg.set_value("display","quality",q)
-	cfg.save("user://settings.cfg")
+	cfg.save(settings_file)
 	_signal_quality()
 	_settings()
 
@@ -266,7 +269,7 @@ func _fullscreen() -> void:
 	var enabled:=DisplayServer.window_get_mode()!=DisplayServer.WINDOW_MODE_FULLSCREEN
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if enabled else DisplayServer.WINDOW_MODE_WINDOWED)
 	cfg.set_value("display","fullscreen",enabled)
-	cfg.save("user://settings.cfg")
+	cfg.save(settings_file)
 	_settings()
 
 func _apply_volume(pct:float) -> void:
@@ -275,7 +278,7 @@ func _apply_volume(pct:float) -> void:
 
 func _volume_changed(value:float) -> void:
 	cfg.set_value("display","volume",value)
-	cfg.save("user://settings.cfg")
+	cfg.save(settings_file)
 	_apply_volume(value)
 	nodes.volume.text="%d%%" % int(value)
 
@@ -311,7 +314,7 @@ func _input(event:InputEvent) -> void:
 	InputMap.action_erase_events(capture)
 	InputMap.action_add_event(capture,binding)
 	cfg.set_value("bindings",capture,binding)
-	cfg.save("user://settings.cfg")
+	cfg.save(settings_file)
 	rebind_message=capture.capitalize()+"  /  "+_key_text(capture)
 	_settings()
 func _plate(anchors:Vector4,offsets:Vector4) -> VBoxContainer:

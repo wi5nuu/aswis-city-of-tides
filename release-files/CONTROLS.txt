@@ -1,0 +1,16 @@
+DEFAULT CONTROLS
+W A S D       Walk / accelerate, reverse and steer
+Mouse         Look
+Left Shift    Sprint
+Space         Jump / handbrake
+F             Board nearby coupe / leave when nearly stopped
+E             Handle objective, talk, shop or refuel
+Left mouse    Discharge pulse tool
+Right mouse   Focus aim
+R             Recharge pulse magazine
+H             Sound vehicle horn
+V             Change perspective
+M             District map
+Tab           Inventory / consume ration
+Escape        Pause / return from overlay
+Rebind controls from Settings.
