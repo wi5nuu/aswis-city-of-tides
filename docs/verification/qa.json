@@ -117,17 +117,17 @@
 			"passed": true
 		},
 		{
-			"detail": "(58.01251, -0.019275, 7.8242)",
+			"detail": "(57.85913, -0.019275, 7.484249)",
 			"name": "walk public streets to (60.0, 0.0, 8.0)",
 			"passed": true
 		},
 		{
-			"detail": "(10.14398, -0.019275, 7.543895)",
+			"detail": "(9.967227, -0.019275, 7.484249)",
 			"name": "walk public streets to (8.0, 0.0, 8.0)",
 			"passed": true
 		},
 		{
-			"detail": "(8.215026, -0.019275, -57.94962)",
+			"detail": "(8.614719, -0.019275, -58.0096)",
 			"name": "walk public streets to (8.0, 0.0, -60.0)",
 			"passed": true
 		},
@@ -251,13 +251,13 @@
 	"method": "GUI buttons receive viewport mouse events. Gameplay receives physical keyboard/mouse events through Input. Objective and witness positions are assisted. QA uses isolated saves and settings.",
 	"metrics": {
 		"adapter": "NVIDIA GeForce RTX 5050 Laptop GPU",
-		"average_fps": 60.7485230515333,
+		"average_fps": 60.9230656757417,
 		"frame_count": 180,
-		"gpu_memory_engine_bytes": 177496448.0,
-		"max_ms": 19.579,
-		"median_ms": 16.675,
-		"p95_ms": 18.152,
-		"p99_ms": 19.094,
+		"gpu_memory_engine_bytes": 188790912.0,
+		"max_ms": 19.908,
+		"median_ms": 16.68,
+		"p95_ms": 17.099,
+		"p99_ms": 19.032,
 		"quality": 2,
 		"render_method": "mobile",
 		"scenario": "Active on-foot spawn view, moving traffic, after short warm-up; frame_post_draw wall-clock intervals.",

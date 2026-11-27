@@ -68,6 +68,19 @@ with TemporaryDirectory(prefix="TideglassBuild-") as temp:
     exe = folder/"ViceReality.exe"
     editor_run("import",["--editor","--import"])
     editor_run("export",["--export-release","Windows Desktop",exe])
+    editor_resource = TOOLS/"rcedit.exe"
+    if not editor_resource.exists():
+        subprocess.run(["curl.exe","-fsSL","--retry","3","-o",editor_resource,"https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe"],check=True)
+    if sha256(editor_resource.read_bytes()).hexdigest() != "3e7801db1a5edbec91b49a24a094aad776cb4515488ea5a4ca2289c400eade2a":
+        raise RuntimeError("Resource editor checksum mismatch")
+    icon = ROOT/"release-files/aswis.ico"
+    subprocess.run([editor_resource,exe,"--set-icon",icon,"--set-version-string","ProductName","ASWIS - City of Tides","--set-version-string","FileDescription","ASWIS - City of Tides"],check=True)
+    icon_data = icon.read_bytes()
+    exe_data = exe.read_bytes()
+    for i in range(struct.unpack_from("<H",icon_data,4)[0]):
+        length, offset = struct.unpack_from("<II",icon_data,14+i*16)
+        if icon_data[offset:offset+length] not in exe_data:
+            raise RuntimeError("Missing application icon resolution")
     with exe.open("rb") as stream:
         stream.seek(60)
         stream.seek(struct.unpack("<I",stream.read(4))[0])

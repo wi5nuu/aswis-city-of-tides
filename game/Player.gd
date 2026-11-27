@@ -17,6 +17,7 @@ var ammo := CLIP_SIZE
 var first_person := false
 var car: CharacterBody3D
 var camera: Camera3D
+var view_emitter: Node3D
 var active := false
 var _models := Models.new()
 var _figure: Node3D
@@ -83,6 +84,9 @@ func _ready() -> void:
 	add_child(camera)
 	camera.top_level = true
 	camera.current = true
+	view_emitter = _emitter(camera,Vector3(.19,-.16,-.43))
+	var carried := _emitter(_joints.elbows[1],Vector3(.015,-.245,-.055))
+	carried.rotation.x = -.95
 	camera.near = .09
 	camera.fov = 64
 	_engine = _sound(car,preload("res://pilot/motor.wav"),-14)
@@ -95,6 +99,16 @@ func _ready() -> void:
 	_pulse = _sound(self,preload("res://pilot/pulse.wav"),-9)
 	_latch = _sound(car,preload("res://pilot/latch.wav"),-10)
 	_update_camera(1.0)
+
+func _emitter(parent: Node3D, offset: Vector3) -> Node3D:
+	var mount := _models.joint(parent,offset)
+	var shell := _models.mat("354b55",.58,.34)
+	var casing := _models.mat("cc8751",.37,.4)
+	_models.box(mount,Vector3.ZERO,Vector3(.08,.09,.23),shell)
+	_models.box(mount,Vector3(0,-.06,.04),Vector3(.055,.10,.065),casing)
+	for z in [-.12,-.08,-.04]:
+		_models.box(mount,Vector3(0,.017,z),Vector3(.084,.065,.013),_models.mat("59f5d9",.2,.3,1.7))
+	return mount
 
 func _sound(parent: Node3D, stream: AudioStream, db: float) -> AudioStreamPlayer3D:
 	var audio := AudioStreamPlayer3D.new()
@@ -362,6 +376,8 @@ func _update_camera(dt: float) -> void:
 	var backwards := Vector3(0,sin(_pitch),cos(_pitch)).rotated(Vector3.UP,_yaw)
 	var desired: Vector3
 	var target: Vector3
+	view_emitter.visible = active and first_person and not in_car
+	view_emitter.rotation.x = -.8 if _reload > 0 else maxf(0,_cooldown-.12)*.75
 	var aiming := active and not in_car and Input.is_action_pressed("aim")
 	if first_person:
 		desired = focus
@@ -388,7 +404,6 @@ func _fire_pulse() -> void:
 	ammo -= 1
 	_cooldown = .30
 	_pulse.play()
-	fired.emit()
 	var origin := camera.global_position
 	var end := origin-camera.global_basis.z*41
 	var ray := PhysicsRayQueryParameters3D.create(origin,end,15,[get_rid()])
@@ -401,6 +416,7 @@ func _fire_pulse() -> void:
 		pulse_hit.emit(target)
 		if target.has_method("receive_pulse"):
 			target.call("receive_pulse")
+	if hit.is_empty() or not hit.collider.is_in_group("radio_target"): fired.emit()
 	var start := global_position+Vector3.UP*1.22-_figure.global_basis.z*.37+_figure.global_basis.x*.22
 	if start.distance_squared_to(end)<.01:
 		return

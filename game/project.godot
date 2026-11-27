@@ -1,6 +1,7 @@
 config_version=5
 [application]
-config/name="Project Vice Reality"
+config/name="ASWIS - City of Tides"
+config/icon="res://brand/aswis.png"
 config/description="Tideglass Harbor"
 run/main_scene="res://Main.tscn"
 config/use_custom_user_dir=true

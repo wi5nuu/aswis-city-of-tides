@@ -79,10 +79,18 @@ func _place(pos:Vector3) -> void:
 func _walk_to(destination: Vector3) -> bool:
 	var p = main.player
 	var held := {}
+	var last_pos: Vector3 = p.global_position
+	var evade := 0
 	for n in 420:
 		var diff: Vector3 = destination - p.global_position
 		diff.y = 0
 		if diff.length() <= 2.4: break
+		if n%14 == 0:
+			if n>0 and last_pos.distance_to(p.global_position)<.45: evade=9
+			last_pos=p.global_position
+		if evade>0:
+			diff=diff.rotated(Vector3.UP,PI*.5)
+			evade-=1
 		var local: Vector3 = diff.normalized().rotated(Vector3.UP,-float(p.get_snapshot().yaw))
 		var desired := {"forward":local.z < -.34,"back":local.z > .34,"left":local.x < -.34,"right":local.x > .34,"sprint":true}
 		for action in desired:
@@ -373,4 +381,28 @@ func _exercise_systems() -> void:
 	Input.parse_input_event(ev)
 	Input.flush_buffered_events()
 	_check("forward restored to W",InputMap.action_get_events("forward")[0].physical_keycode==KEY_W)
+	await _click("Back")
+	await _click("Resume")
+	_place(main.radio.CONTACT + Vector3.RIGHT)
+	await _tap("interact")
+	await _click("Accept Dead Air")
+	_check("NPC grants relay contract",main.radio.life==3)
+	var stance:Dictionary=p.get_snapshot()
+	stance.position=[7,0,-137]
+	stance.first_person=true
+	p.restore_snapshot(stance)
+	await _frames(20)
+	for hit in 3:
+		var direction:Vector3=(main.radio.drone.global_position-p.camera.global_position).normalized()
+		p._yaw=atan2(-direction.x,-direction.z)
+		p._pitch=-asin(direction.y)
+		await _frames(2)
+		await _tap("attack")
+		await _frames(24)
+	_check("three aimed shots disable moving relay",main.radio.life==0,str(main.radio.life))
+	var wallet:int=main.money
+	_place(main.radio.CONTACT+Vector3.RIGHT)
+	await _tap("interact")
+	await _click("Collect payment")
+	_check("return to NPC earns contract reward",main.money==wallet+120 and main.radio.life==-1)
 	_write_result()

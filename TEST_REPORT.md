@@ -6,7 +6,7 @@ The build script exported with Godot 4.4.1, verified the executable PE architect
 | --- | ---: | --- |
 | Gameplay | 48 | Title, New Game, mouse orbit, walking/sprinting, first person, entering and driving, braking and leaving, map, pause, preset changes, 3 missions, purchases, ration use, pulse, reload, autosave/manual save, load and checksum recovery |
 | Reopen | 2 | New process opens title, Continue recovers verified completed shift using prior valid generation after intentional corruption of the newest QA slot |
-| Systems | 12 | Coastal/night captures, weather-clock rain transition, particles, five-level wanted escalation, detention and fine, ration healing, fullscreen and rebinding |
+| Systems | 15 | Coastal/night captures, weather-clock rain transition, particles, five-level wanted escalation, detention and fine, ration healing, fullscreen and rebinding |
 
 First light was traversed on foot using the shipped movement controls between dispatch, the market and Pier House. The other contracts used assisted positions at stops, physical interact inputs and genuine gameplay state. For Cold Chain the test exercised the car requirement, started the deadline and collected the cash reward. A full timed drive over that route remains unverified. Police and weather tests placed the player near witnesses/patrol and advanced the initial weather clock to shorten waiting. The QA folder is separate from player saves.
 
@@ -15,3 +15,5 @@ Zero failed checks in the published build. The build gate also checked import, e
 The extracted game ran with HTTP, HTTPS and ALL_PROXY pointing to an unavailable localhost endpoint. The game has no network client logic, all content is in the local PCK, and 18 process samples recorded zero TCP connections. The Windows adapter remained connected. There was no clean-OS test or system-level packet block.
 
 Evidence in docs/verification includes the JSON assertions, performance data and six actual game frames. Reproduce with python scripts/build.py. Runtime logs land in out/qa, out/reopen and out/systems.
+
+The ASWIS update also passed three packaged Dead Air checks. QA positioned the player beside Inez and near the pier and oriented the camera at the relay. The shipped conversation buttons, attack binding, hit detection, three hits and return payment were exercised.

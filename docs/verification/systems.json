@@ -63,6 +63,21 @@
 			"detail": "",
 			"name": "forward restored to W",
 			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "NPC grants relay contract",
+			"passed": true
+		},
+		{
+			"detail": "0",
+			"name": "three aimed shots disable moving relay",
+			"passed": true
+		},
+		{
+			"detail": "",
+			"name": "return to NPC earns contract reward",
+			"passed": true
 		}
 	],
 	"failed_count": 0,

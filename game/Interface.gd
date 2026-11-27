@@ -146,8 +146,8 @@ func show_menu(saved:bool) -> void:
 	_rect(root,_color(GOLD),Vector4(0,0,0,1),Vector4(550,0,553,0))
 	var stack:=_menu_stack()
 	_label(stack,"T I D E G L A S S     /     G U L F   C O A S T",15,MINT,mono_font)
-	_label(stack,"PROJECT",31,GOLD,display_font)
-	var title:=_label(stack,"VICE REALITY",68,PAPER,display_font)
+	_label(stack,"ASWIS",31,GOLD,display_font)
+	var title:=_label(stack,"CITY OF TIDES",60,PAPER,display_font)
 	title.add_theme_constant_override("outline_size",0)
 	_label(stack,"Mara Vale  /  Harbor courier",20,MUTED)
 	var gap:=Control.new()
@@ -168,7 +168,7 @@ func show_menu(saved:bool) -> void:
 		var lockup:=_stack(center,4)
 		var mark:=_label(lockup,"◈",64,GOLD)
 		mark.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-		_label(lockup,"S H O R E L I N E   W O R K S",24,PAPER,display_font)
+		_label(lockup,"A S W I S   /   W I S N U",24,PAPER,display_font)
 		var tween:=splash.create_tween()
 		tween.tween_interval(.75)
 		tween.tween_property(splash,"modulate:a",0,.45)
@@ -448,3 +448,23 @@ func update_hud(latest:Dictionary) -> void:
 	nodes.hint.text=str(data.get("hint",""))
 	nodes.toast.text=str(data.get("notice",""))
 	nodes.reticle.visible=not data.get("in_car",false) and Input.is_action_pressed("aim")
+
+func conversation(speaker: String, life: int) -> void:
+	_clear("talk")
+	var panel := _overlay(speaker,"CONVERSATION")
+	var line := "Good to see a courier. Looking for directions?"
+	if speaker == "Inez":
+		line = "My pier relay is jamming the harbor channel. Can you knock it offline?"
+		if life > 0: line = "Still hearing static. Look for the orange relay at the north pier."
+		if life == 0: line = "I can hear the ferries again. Here's what I owe you."
+	_label(panel,line,22,PAPER)
+	var choices := _stack(panel,8)
+	choices.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	if speaker == "Inez":
+		var choice := "Accept Dead Air  /  $120" if life < 0 else "Repeat the assignment"
+		if life == 0: choice = "Collect payment"
+		_button(choices,choice,_send.bind("job"),true)
+	else:
+		_button(choices,"Know anyone hiring?",_send.bind("work_tip"),true)
+	_button(choices,"Ask about the neighborhood",_send.bind("tip"))
+	_button(choices,"Leave conversation",_send.bind("resume"))

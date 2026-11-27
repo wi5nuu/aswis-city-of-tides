@@ -19,3 +19,4 @@ Progress saves after contracts, purchases and periodically. Escape > Save
 records the shift. Continue restores your latest valid save. New Game begins
 a fresh shift in the same save rotation. Local files are under
 %APPDATA%\Tideglass Studio\Vice Reality.
+Side job: talk to Inez at Port Radio, 12 metres south of dispatch. Accept Dead Air, follow the marker to the north pier, aim at the orange relay and land three pulse shots. Return to Inez for $120. Use E near pedestrians for conversation choices.

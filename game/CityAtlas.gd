@@ -11,6 +11,7 @@ const SITES := {
 	"Dispatch": Vector2(8, 8),
 	"Market": Vector2(60, 8),
 	"Fuel": Vector2(-60, 8),
+	"Radio": Vector2(8, 20),
 	"Pier": Vector2(8, -60),
 	"Clinic": Vector2(8, 60)
 }

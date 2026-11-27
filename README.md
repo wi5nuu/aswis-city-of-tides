@@ -1,6 +1,6 @@
 # ASWIS: City of Tides
 
-**A personal open-world game project by Wisnu Alfian Nur Ashar**, built with the assistance of **Astra 6.2** and Godot 4.4.1. The current playable build is titled **Project Vice Reality — Tideglass Harbor**.
+**A personal open-world game project by Wisnu Alfian Nur Ashar**, built with the assistance of **Astra 6.2** and Godot 4.4.1. The current Windows build takes place in **Tideglass Harbor**.
 
 Explore Tideglass as harbor courier Mara Vale, complete three assignments and continue exploring the coastal district. This is an original fictional setting with its own characters and story.
 
@@ -26,7 +26,8 @@ These images were captured from the packaged Windows game.
 
 ## What is playable
 
-- Three courier missions with rewards, followed by free roam.
+- Three courier missions and a repeatable side job, **Dead Air**. Talk to Inez at Port Radio, 12 metres south of dispatch. Disable the moving relay above the north pier with three aimed pulse shots, then return for $120.
+- Press **E** beside a pedestrian to ask for directions. Inez offers dialogue options to accept work, ask for a reminder or collect payment.
 - Third-person movement, sprinting, jumping, a switchable first-person camera and one drivable coupe.
 - Pedestrians, moving traffic, a harbor patrol and a wanted system.
 - A market, fuel station, inventory, health, stamina and money.
@@ -63,6 +64,6 @@ The script obtains the Godot editor and Windows export template if needed, expor
 
 ## Verification and assets
 
-The packaged build passed 62 automated checks across gameplay, reopening a save, and additional systems. The first mission was traversed using movement input. The remaining mission checkpoints were tested using assisted positioning. See the [test report](TEST_REPORT.md) and [performance report](PERFORMANCE_REPORT.md) for methods and limits.
+The packaged build passed 65 automated checks across gameplay, reopening a save, and additional systems. The first mission was traversed using movement input. The remaining mission checkpoints were tested using assisted positioning. See the [test report](TEST_REPORT.md) and [performance report](PERFORMANCE_REPORT.md) for methods and limits.
 
 The city includes CC0 assets from Kenney and Poly Haven. The engine and third-party asset credits are listed in [ASSET_LICENSES.md](ASSET_LICENSES.md). Project plans and remaining work are in [NEXT_ACTIONS.md](NEXT_ACTIONS.md).

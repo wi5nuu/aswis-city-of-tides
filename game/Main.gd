@@ -8,6 +8,8 @@ var world
 var player
 var ui
 var patrol
+var radio = preload("res://RadioJob.gd").new()
+var speaker := ""
 var marker := Node3D.new()
 var mode := "menu"
 var money := 75
@@ -39,6 +41,8 @@ func _ready() -> void:
 	player.position = Vector3(4,1,8)
 	add_child(player)
 	new_player = player.get_snapshot().duplicate(true)
+	add_child(radio)
+	player.pulse_hit.connect(_impact)
 	player.fired.connect(_crime)
 	_build_marker()
 	patrol = load("res://Patrol.gd").new()
@@ -127,6 +131,7 @@ func _command(action: String) -> void:
 			items = 1
 			_clear_heat()
 			story.reset()
+			radio.restore(-1)
 			player.restore_snapshot(new_player.duplicate(true))
 			world.hour = 16.2
 			autosave = 0
@@ -140,6 +145,7 @@ func _command(action: String) -> void:
 				return
 			player.restore_snapshot(data.player)
 			story.restore(data)
+			radio.restore(data.get("relay_life",-1))
 			money = data.money
 			items = data.items
 			world.hour = data.hour
@@ -149,6 +155,23 @@ func _command(action: String) -> void:
 			last_seen = player.global_position
 			_resume()
 			_say("Shift restored.")
+		"work_tip":
+			_resume()
+			_say(speaker+"  /  See Inez at Port Radio, south of dispatch. She pays for relay work.")
+		"tip":
+			_resume()
+			_say(speaker+"  /  East Market sells rations on the east avenue. West Service will fill your tank.")
+		"job":
+			if mode != "talk" or speaker != "Inez": return
+			_resume()
+			if radio.life == 0:
+				money += 120
+				radio.restore(-1)
+				_say("Inez  /  Signal clear. Your $120 is in.")
+			else:
+				if radio.life < 0: radio.restore(3)
+				_say("Inez  /  Hit the orange drone above the north pier three times.")
+			_save()
 		"resume": _resume()
 		"save":
 			var ok := _save()
@@ -172,7 +195,7 @@ func _command(action: String) -> void:
 
 func _save() -> bool:
 	return saves.write({"player":player.get_snapshot(),"money":money,"items":items,"hour":world.hour,
-		"job":story.job,"step":story.step,"timer":story.timer,"wanted":wanted,"suspicion":suspicion})
+		"relay_life":radio.life,"job":story.job,"step":story.step,"timer":story.timer,"wanted":wanted,"suspicion":suspicion})
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not ui: return
@@ -193,7 +216,9 @@ func _near(pos: Vector3, radius: float) -> bool:
 	return Vector2(diff.x,diff.z).length() <= radius
 
 func _interact() -> void:
-	if not story.finished() and _near(story.target(),7.5):
+	if _near(radio.CONTACT,4):
+		_talk("Inez")
+	elif not story.finished() and _near(story.target(),7.5):
 		var result: Dictionary = story.advance(player.in_car)
 		money += int(result.get("reward",0))
 		_say(result.note)
@@ -215,8 +240,18 @@ func _interact() -> void:
 			_say("Tank refilled  ·  −$15")
 			_save()
 	elif _near_pedestrian():
-		var lines := ["Local  /  The old pier clock still runs on ferry time.","Local  /  East Market packs a decent lunch for eight bucks.","Local  /  The clinic keeps its doors open through the storm."]
-		_say(lines[int(elapsed) % lines.size()])
+		_talk("Harbor local")
+
+func _talk(name_text: String) -> void:
+	speaker = name_text
+	_overlay("talk")
+	ui.conversation(speaker,radio.life)
+
+func _impact(target: Object) -> void:
+	if target == radio.drone and radio.life > 0:
+		radio.restore(radio.life-1)
+		_say("Relay offline. Report to Inez." if radio.life==0 else "Direct hit · %d charges left" % radio.life)
+		_save()
 
 func _near_pedestrian() -> bool:
 	for walker in world.pedestrians:
@@ -245,6 +280,7 @@ func _clear_heat() -> void:
 func _process(delta: float) -> void:
 	if mode != "game" or not player: return
 	elapsed += delta
+	radio.tick(delta)
 	notice_time -= delta
 	autosave += delta
 	if autosave > 35:
@@ -272,15 +308,20 @@ func _process(delta: float) -> void:
 				_say("Released at dispatch  ·  $25 citation")
 		else: custody = maxf(0,custody-delta)
 	patrol.tick(delta,wanted,last_seen)
-	marker.visible = not story.finished()
-	marker.position = story.target() + Vector3.UP*0.24
+	marker.visible = radio.life >= 0 or not story.finished()
+	marker.position = _destination() + Vector3.UP*0.24
 	marker_label.position.y = 2.65 + sin(elapsed*2)*0.12
-	marker_label.text = "◆   DISPATCH" if story.step < 0 else "◆   OBJECTIVE"
+	marker_label.text = "◆   RELAY" if radio.life>0 else "◆   INEZ" if radio.life==0 else "◆   DISPATCH" if story.step < 0 else "◆   OBJECTIVE"
 	hud_timer -= delta
 	if hud_timer <= 0:
 		hud_timer = 0.09
 		soundscape.update_mix(player.global_position, patrol.global_position, world.weather_name, wanted)
 		_update_hud()
+
+func _destination() -> Vector3:
+	if radio.life > 0: return radio.drone.position
+	if radio.life == 0: return radio.CONTACT
+	return story.target()
 
 func _say(message: String) -> void:
 	notice = message
@@ -292,7 +333,8 @@ func _key(action: String) -> String:
 
 func _update_hud() -> void:
 	var hint := ""
-	if not story.finished() and _near(story.target(),7.5): hint = "%s  ·  %s" % [_key("interact"),"Meet dispatch" if story.step < 0 else "Handle objective"]
+	if _near(radio.CONTACT,4): hint = "%s  ·  Talk to Inez" % _key("interact")
+	elif not story.finished() and _near(story.target(),7.5): hint = "%s  ·  %s" % [_key("interact"),"Meet dispatch" if story.step < 0 else "Handle objective"]
 	elif _near(Contracts.STORE,6): hint = "%s  ·  Buy ration  $8" % _key("interact")
 	elif _near(Contracts.FUEL,7): hint = "%s  ·  Refuel  $15" % _key("interact")
 	elif _near_pedestrian(): hint = "%s  ·  Speak" % _key("interact")
@@ -302,5 +344,5 @@ func _update_hud() -> void:
 	var cam := get_viewport().get_camera_3d()
 	ui.update_hud({"health":player.health,"stamina":player.stamina,"speed":player.speed_kmh,"fuel":player.fuel,"in_car":player.in_car,
 		"ammo":player.ammo,"money":money,"items":items,"wanted":wanted,"hour":world.hour,"weather":world.weather_name,
-		"objective":story.objective(),"hint":hint,"pos":player.global_position,"target":story.target(),"mission":story.title(),
+		"objective":radio.objective() if radio.life>=0 else story.objective(),"hint":hint,"pos":player.global_position,"target":_destination(),"mission":"Dead Air" if radio.life>=0 else story.title(),
 		"notice":notice if notice_time > 0 else "","heading":cam.global_rotation.y if cam else 0.0})
