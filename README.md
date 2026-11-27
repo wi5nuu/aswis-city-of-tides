@@ -67,3 +67,7 @@ The script obtains the Godot editor and Windows export template if needed, expor
 The packaged build passed 65 automated checks across gameplay, reopening a save, and additional systems. The first mission was traversed using movement input. The remaining mission checkpoints were tested using assisted positioning. See the [test report](TEST_REPORT.md) and [performance report](PERFORMANCE_REPORT.md) for methods and limits.
 
 The city includes CC0 assets from Kenney and Poly Haven. The engine and third-party asset credits are listed in [ASSET_LICENSES.md](ASSET_LICENSES.md). Project plans and remaining work are in [NEXT_ACTIONS.md](NEXT_ACTIONS.md).
+
+## Contributing
+
+Ideas, bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development priorities, setup instructions and how to propose a change.
